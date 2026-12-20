@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kiến PixelFX Reborn — Full Bộ Chiến Đấu & Chuyển Động</title>
+  <style>
+    :root {
+      --bg: #120e0b;
+      --panel: #1d1611;
+      --panel2: #261d16;
+      --border: #3d2f23;
+      --gold: #f5c156;
+      --cyan: #67e8f9;
+      --red: #ff7a6b;
+      --leaf: #86efac;
+      --text: #f3e8d6;
+      --muted: #a69580;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    #vp {
+      position: fixed; inset: 0; overflow: hidden;
+      background: #0d0a08;
+    }
+    #app {
+      position: absolute; left: 50%; top: 50%;
+      width: 1280px; height: 720px; min-width: 1280px; min-height: 720px;
+      flex-shrink: 0; transform-origin: center center;
+      display: grid; grid-template-columns: 250px 740px 250px;
+      grid-template-rows: 52px 590px 38px; gap: 10px; padding: 10px;
+      background: radial-gradient(circle at 50% 35%, #241b14, #100c09 75%);
+    }
+    .box {
+      background: rgba(29, 22, 17, 0.94); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+    }
+    header {
+      grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px;
+    }
+    header h1 { font-size: 15.5px; letter-spacing: 0.4px; color: var(--gold); white-space: nowrap; }
+    header .sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .hdr-btns { display: flex; gap: 8px; }
+    .mini-btn {
+      white-space: nowrap;
+      background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 10px; border-radius: 6px; font-size: 11.5px; cursor: pointer; font-weight: 600;
+    }
+    .mini-btn:hover, .mini-btn.active { border-color: var(--gold); color: var(--gold); }
+
+    .left { display: flex; flex-direction: column; padding: 8px; gap: 6px; overflow-y: auto; }
+    .sp-card {
+      display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 8px;
+      background: var(--panel2); border: 1px solid transparent; cursor: pointer;
+    }
+    .sp-card:hover { border-color: #6b533b; }
+    .sp-card.active { border-color: var(--gold); background: #2e2217; }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+    .sp-name { font-size: 12px; font-weight: 700; }
+    .sp-role { font-size: 10px; color: var(--muted); }
+
+    .stage-wrap {
+      position: relative; width: 740px; height: 590px; min-width: 0; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #14100d;
+    }
+    #stageCanvas {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+    }
+    .hud-top {
+      position: absolute; top: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; pointer-events: none;
+    }
+    .badge {
+      background: rgba(16, 12, 9, 0.80); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+    }
+
+    .right { padding: 8px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+    .sec-t { font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .act-btn {
+      background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 5px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .act-btn:hover { border-color: #7d6245; }
+    .act-btn.active { border-color: var(--gold); color: var(--gold); background: #332517; }
+    .act-btn.wide { grid-column: span 2; }
+    .info-box {
+      background: #15100c; border: 1px solid var(--border); border-radius: 7px;
+      padding: 7px; font-size: 10.5px; color: var(--muted); line-height: 1.4;
+    }
+    .info-box b { color: var(--text); }
+
+    footer {
+      grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; font-size: 11px; color: var(--muted); white-space: nowrap;
+    }
+    footer b { color: var(--gold); }
+
+    .sp-head { display: flex; flex-direction: column; gap: 5px; margin-bottom: 6px; position: sticky; top: 0; background: var(--panel); padding-bottom: 6px; z-index: 5; }
+    .sp-search { width: 100%; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--border); background: #14100d; color: var(--text); font-size: 11px; outline: none; }
+    .sp-search:focus { border-color: var(--accent); }
+    .tribe-row { display: flex; flex-wrap: wrap; gap: 3px; }
+    .tribe-chip { font-size: 9px; padding: 2px 5px; border-radius: 99px; border: 1px solid var(--border); background: #211a14; color: var(--muted); cursor: pointer; white-space: nowrap; }
+    .tribe-chip.active { background: #3b2d18; border-color: var(--accent); color: #ffe082; font-weight: 700; }
+    .sp-count { font-size: 10px; color: #ffe082; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+<div id="vp">
+  <div id="app">
+    <header class="box">
+      <div>
+        <h1>KIẾN PIXELFX 100 LOÀI • FULL BỘ 17 HOẠT ẢNH</h1>
+        <div class="sub">Pixel HD 256×192 (xuất 768×576 nguyên 3× không mờ) • Viền 1px • Dither Bayer 4×4</div>
+      </div>
+      <div class="hdr-btns">
+        <button class="mini-btn" id="btnSlow">🐢 1.0x</button>
+        <button class="mini-btn" id="btnBg">🌄 Đêm</button>
+        <button class="mini-btn" id="btnFlip">⇄ Phải</button>
+        <button class="mini-btn active" id="btnPause">⏸ Dừng</button>
+        <button class="mini-btn" id="btnRotate">↻ Xoay 90°</button>
+      </div>
+    </header>
+
+    <aside class="box left">
+      <div class="sp-head">
+        <div class="sp-count"><span>BỘ SƯU TẬP KIẾN</span><span id="spCount">100/100</span></div>
+        <input class="sp-search" id="spSearch" type="text" placeholder="Tìm tên hoặc hệ (lửa, băng, cyber...)" />
+        <div class="tribe-row" id="tribeRow"></div>
+      </div>
+      <div id="spList" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </aside>
+
+    <main class="box stage-wrap">
+      <canvas id="stageCanvas" width="768" height="576"></canvas>
+      <div class="hud-top">
+        <div class="badge" id="hudSp" style="color:#ffe082;">#01 Kiến Chúa</div>
+        <div class="badge" id="hudAct">⚔️ Melee</div>
+      </div>
+    </main>
+
+    <aside class="box right">
+      <div>
+        <div class="sec-t" style="color:var(--cyan);">Chuyển Động (5)</div>
+        <div class="grid2" id="actMove">
+          <button class="act-btn" data-act="idle">🫁 Đứng thở</button>
+          <button class="act-btn" data-act="walk">🚶 Đi bộ</button>
+          <button class="act-btn" data-act="run">💨 Chạy nhanh</button>
+          <button class="act-btn" data-act="dash">⚡ Lướt (Shift)</button>
+          <button class="act-btn wide" data-act="jump">🦘 Nhảy & Tiếp Đất (W)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-t" style="color:var(--red);">Melee & Chiến Đấu (6)</div>
+        <div class="grid2" id="actCombat">
+          <button class="act-btn active wide" data-act="melee" id="btnMelee">⚔️ Melee (Space)</button>
+          <button class="act-btn wide" data-act="combo">🔥 Combo 3 Đòn (C)</button>
+          <button class="act-btn" data-act="charge">🚀 Húc Lao</button>
+          <button class="act-btn" data-act="guard">🛡️ Khiên (G)</button>
+          <button class="act-btn" data-act="hurt">💥 Trúng (H)</button>
+          <button class="act-btn" data-act="ko">💫 Hạ gục</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-t" style="color:var(--gold);">4 Skill Nguyên Tố (1–4)</div>
+        <div class="grid2" id="actSkills">
+          <button class="act-btn" data-act="skill1">1️⃣ Trụ Nổ</button>
+          <button class="act-btn" data-act="skill2">2️⃣ Tia / Hơi</button>
+          <button class="act-btn" data-act="skill3">3️⃣ Mưa Rơi</button>
+          <button class="act-btn" data-act="skill4">4️⃣ Bão Xoáy</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-t" style="color:var(--leaf);">Sinh Hoạt (2)</div>
+        <div class="grid2" id="actLife">
+          <button class="act-btn" data-act="sleep">😴 Ngủ (Zzz)</button>
+          <button class="act-btn" data-act="emote">💗 Vui vẻ</button>
+        </div>
+      </div>
+
+      <div class="info-box" id="rampBox"></div>
+    </aside>
+
+    <footer class="box">
+      <div><b>Space</b> Melee • <b>C</b> Combo 3 • <b>Shift</b> Lướt • <b>G</b> Khiên • <b>H</b> Trúng đòn • <b>1–4</b> Skill • <b>A/D</b> Hướng • <b>Q/E</b> Đổi loài</div>
+      <div>256×192 HD • Blit 768×576 (3×)</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ============================================================================
+// 1. CORE PIXEL ENGINE (pixelfx dual-buffer: color + additive light + Bayer 4x4)
+// ============================================================================
+const LW = 256, LH = 192, CS = 2; // Logical fine pixel grid (4x more crisp detail than 128x96!)
+const W = LW, H = LH, OX = 116, OY = 138; // world (0,0) = ant feet
+const BLIT = 3; // Exact 3x integer blit -> 768x576 native backing canvas (ZERO blur on mobile/WebView!)
+const BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5].map(v => (v + 0.5) / 16);
+
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+
+const rgb = (r, g, b) => (255 << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
+const red = (c) => c & 255;
+const green = (c) => (c >>> 8) & 255;
+const blue = (c) => (c >>> 16) & 255;
+function hex(h) {
+  const s = h.replace("#", "");
+  const v = parseInt(s.length === 3 ? s.split("").map(c => c + c).join("") : s, 16);
+  return rgb((v >> 16) & 255, (v >> 8) & 255, v & 255);
+}
+function mixCol(a, b, t) {
+  t = clamp(t);
+  return rgb(lerp(red(a), red(b), t), lerp(green(a), green(b), t), lerp(blue(a), blue(b), t));
+}
+function rampAt(ramp, u) {
+  u = clamp(u);
+  const s = u * (ramp.length - 1);
+  const i = Math.min(ramp.length - 2, s | 0);
+  return mixCol(ramp[i], ramp[i + 1], s - i);
+}
+const hash2 = (x, y) => {
+  let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+};
+
+class PixelSurface {
+  constructor(w, h, ox, oy, cs = 2) {
+    this.w = w; this.h = h; this.ox = ox; this.oy = oy; this.cs = cs;
+    this.color = new Uint32Array(w * h);
+    this.light = new Uint32Array(w * h);
+    this.flip = false;
+    this.tx = 0; this.ty = 0;
+    this.flash = false;
+    this.flashCol = 0xffffffff;
+    this.alphaMul = 1;
+    this.tint = null;
+    this.mask = null;
+    this.maskOn = false;
+  }
+  clear() { this.color.fill(0); this.light.fill(0); }
+  resetTransform() { this.flip = false; this.tx = 0; this.ty = 0; this.flash = false; this.alphaMul = 1; this.tint = null; this.maskOn = false; }
+
+  beginSprite() {
+    if (!this.mask || this.mask.length !== this.w * this.h) this.mask = new Uint8Array(this.w * this.h);
+    this.mask.fill(0);
+    this.maskOn = true;
+  }
+  endSpriteOutline(outlineCol) {
+    this.maskOn = false;
+    if (this.tint || this.flash) return;
+    const w = this.w, h = this.h, m = this.mask;
+    for (let y = 1; y < h - 1; y++) {
+      const row = y * w;
+      for (let x = 1; x < w - 1; x++) {
+        const i = row + x;
+        if (m[i]) continue;
+        if (m[i - 1] || m[i + 1] || m[i - w] || m[i + w]) {
+          this.color[i] = outlineCol;
+        }
+      }
+    }
+  }
+
+  _mapX(x) { return Math.round(((this.flip ? -x : x) + this.tx) * this.cs + this.ox); }
+  _mapY(y) { return Math.round((y + this.ty) * this.cs + this.oy); }
+
+  _putRaw(px, py, c, a = 1) {
+    px = Math.round(px); py = Math.round(py);
+    a *= this.alphaMul;
+    if (a <= 0) return;
+    if (px < 0 || py < 0 || px >= this.w || py >= this.h) return;
+    if (a < 1 && a <= BAYER[(py & 3) * 4 + (px & 3)]) return;
+    const idx = py * this.w + px;
+    this.color[idx] = this.flash ? this.flashCol : (this.tint || c);
+    if (this.maskOn) this.mask[idx] = 1;
+  }
+
+  _glowRaw(px, py, c, k = 0.5) {
+    px = Math.round(px); py = Math.round(py);
+    if (k <= 0.01) return;
+    if (px < 0 || py < 0 || px >= this.w || py >= this.h) return;
+    const i = py * this.w + px;
+    const old = this.light[i];
+    const nr = Math.min(255, (old & 255) + Math.round(red(c) * k));
+    const ng = Math.min(255, ((old >>> 8) & 255) + Math.round(green(c) * k));
+    const nb = Math.min(255, ((old >>> 16) & 255) + Math.round(blue(c) * k));
+    this.light[i] = (nb << 16) | (ng << 8) | nr;
+  }
+
+  put(x, y, c, a = 1) {
+    const px = this._mapX(x), py = this._mapY(y);
+    this._putRaw(px, py, c, a);
+    if (this.cs > 1) {
+      this._putRaw(px + 1, py, c, a);
+      this._putRaw(px, py + 1, c, a);
+      this._putRaw(px + 1, py + 1, c, a);
+    }
+  }
+
+  glow(x, y, c, k = 0.5) {
+    const px = this._mapX(x), py = this._mapY(y);
+    this._glowRaw(px, py, c, k);
+    if (this.cs > 1) {
+      this._glowRaw(px + 1, py, c, k * 0.75);
+      this._glowRaw(px, py + 1, c, k * 0.75);
+    }
+  }
+
+  discGlow(cx, cy, r, c, k = 0.45) {
+    const mx = this._mapX(cx), my = this._mapY(cy), mr = r * this.cs;
+    const r2 = mr * mr;
+    const x0 = Math.floor(mx - mr), x1 = Math.ceil(mx + mr);
+    const y0 = Math.floor(my - mr), y1 = Math.ceil(my + mr);
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const d2 = (x - mx) ** 2 + (y - my) ** 2;
+        if (d2 <= r2) {
+          const f = 1 - Math.sqrt(d2) / mr;
+          this._glowRaw(x, y, c, k * f * f);
+        }
+      }
+    }
+  }
+
+  rect(x, y, w, h, c, a = 1) {
+    const x0 = this._mapX(x), y0 = this._mapY(y);
+    const x1 = this._mapX(x + w), y1 = this._mapY(y + h);
+    const lx = Math.min(x0, x1), rx = Math.max(x0, x1);
+    const ty = Math.min(y0, y1), by = Math.max(y0, y1);
+    for (let py = ty; py < by; py++) for (let px = lx; px < rx; px++) this._putRaw(px, py, c, a);
+  }
+
+  line(x0, y0, x1, y1, c, a = 1, thick = 1) {
+    let px0 = this._mapX(x0), py0 = this._mapY(y0);
+    const px1 = this._mapX(x1), py1 = this._mapY(y1);
+    const dx = Math.abs(px1 - px0), dy = Math.abs(py1 - py0);
+    const sx = px0 < px1 ? 1 : -1, sy = py0 < py1 ? 1 : -1;
+    let err = dx - dy;
+    const t = Math.max(1, Math.round(thick * (this.cs === 2 ? 1.25 : 1)));
+    const off = Math.floor(t / 2);
+    while (true) {
+      if (t <= 1) this._putRaw(px0, py0, c, a);
+      else for (let j = -off; j < t - off; j++) for (let i = -off; i < t - off; i++) this._putRaw(px0 + i, py0 + j, c, a);
+      if (px0 === px1 && py0 === py1) break;
+      const e2 = err * 2;
+      if (e2 > -dy) { err -= dy; px0 += sx; }
+      if (e2 < dx) { err += dx; py0 += sy; }
+    }
+  }
+
+  ellipse(cx, cy, rx, ry, fill, outline, hi, spec = false) {
+    const mx = this._mapX(cx), my = this._mapY(cy);
+    const rpx = rx * this.cs, rpy = ry * this.cs;
+    const x0 = Math.floor(mx - rpx - 1), x1 = Math.ceil(mx + rpx + 1);
+    const y0 = Math.floor(my - rpy - 1), y1 = Math.ceil(my + rpy + 1);
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const nx = (x - mx) / rpx, ny = (y - my) / rpy;
+        const d = nx * nx + ny * ny;
+        if (d <= 1.0) {
+          let c = fill;
+          if (ny < -0.32 && nx < 0.42) c = hi;
+          else if (ny > 0.36 || nx > 0.56) c = mixCol(fill, outline || 0xff0a0705, 0.45);
+          if (spec && nx > -0.52 && nx < 0.06 && ny > -0.68 && ny < -0.34) c = 0xffffffff;
+          this._putRaw(x, y, c, 1);
+        } else if (outline) {
+          const n1 = ((x-1-mx)/rpx)**2 + ((y-my)/rpy)**2 <= 1;
+          const n2 = ((x+1-mx)/rpx)**2 + ((y-my)/rpy)**2 <= 1;
+          const n3 = ((x-mx)/rpx)**2 + ((y-1-my)/rpy)**2 <= 1;
+          const n4 = ((x-mx)/rpx)**2 + ((y+1-my)/rpy)**2 <= 1;
+          if (n1 || n2 || n3 || n4) this._putRaw(x, y, outline, 1);
+        }
+      }
+    }
+  }
+
+  star(cx, cy, len, thick, coreCol, rimCol, glowK = 0.7) {
+    const mx = this._mapX(cx), my = this._mapY(cy);
+    const L = Math.round(len * this.cs);
+    const tk = Math.max(0.7, thick * 1.15);
+    for (let d = -L; d <= L; d++) {
+      const f = 1 - Math.abs(d) / (L + 0.5);
+      const t = Math.max(0, Math.floor(f * tk));
+      const c = Math.abs(d) < L * 0.42 ? coreCol : rimCol;
+      for (let o = -t; o <= t; o++) {
+        this._putRaw(mx + d, my + o, c, f + 0.25);
+        this._putRaw(mx + o, my + d, c, f + 0.25);
+      }
+    }
+    this.discGlow(cx, cy, len * 0.9, rimCol, glowK);
+  }
+
+  crescent(cx, cy, r, wMax, a0, a1, ramp, alpha = 1, glowK = 0.45, ySquash = 0.82) {
+    const mx = this._mapX(cx), my = this._mapY(cy);
+    const mr = r * this.cs, mw = wMax * this.cs;
+    const steps = Math.max(48, Math.round(Math.abs(a1 - a0) * mr * 2.2));
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps;
+      const a = lerp(a0, a1, u);
+      const thick = Math.sin(Math.pow(u, 0.72) * Math.PI) * mw;
+      if (thick < 0.5) continue;
+      const cos = (this.flip ? -1 : 1) * Math.cos(a);
+      const sin = Math.sin(a);
+      for (let dr = -thick; dr <= thick * 0.62; dr += 0.65) {
+        const px = Math.round(mx + cos * (mr + dr));
+        const py = Math.round(my + sin * (mr + dr) * ySquash);
+        const heat = clamp((dr + thick) / (thick * 1.62) * 0.62 + u * 0.48);
+        const col = rampAt(ramp, heat);
+        this._putRaw(px, py, col, alpha * (0.45 + 0.55 * Math.sin(u * Math.PI)));
+        if (heat > 0.65) this._glowRaw(px, py, col, glowK * alpha * (heat - 0.5));
+      }
+    }
+  }
+
+  pixelHeart(cx, cy, col, glowCol, a = 1) {
+    const pat = [
+      ".##.##.",
+      "#######",
+      "#######",
+      ".#####.",
+      "..###..",
+      "...#..."
+    ];
+    const mx = this._mapX(cx), my = this._mapY(cy);
+    for (let r = 0; r < pat.length; r++) for (let c = 0; c < pat[r].length; c++) {
+      if (pat[r][c] === "#") {
+        this._putRaw(mx + c - 3, my + r - 3, col, a);
+        this._glowRaw(mx + c - 3, my + r - 3, glowCol, 0.45 * a);
+      }
+    }
+  }
+
+  compositeTo(imgData, bgFn, scale = 1) {
+    const dst = new Uint32Array(imgData.data.buffer);
+    const C = this.color, L = this.light;
+    const w = this.w, h = this.h;
+    const dw = w * scale;
+    for (let y = 0; y < h; y++) {
+      const srow = y * w;
+      const drowBase = y * scale * dw;
+      for (let x = 0; x < w; x++) {
+        const i = srow + x;
+        const c = C[i], l = L[i];
+        let r, g, b;
+        if (c !== 0) {
+          r = c & 255; g = (c >>> 8) & 255; b = (c >>> 16) & 255;
+        } else {
+          const bg = bgFn(x, y);
+          r = bg & 255; g = (bg >>> 8) & 255; b = (bg >>> 16) & 255;
+        }
+        if (l !== 0) {
+          r = Math.min(255, r + (l & 255));
+          g = Math.min(255, g + ((l >>> 8) & 255));
+          b = Math.min(255, b + ((l >>> 16) & 255));
+        }
+        const abgr = (255 << 24) | (b << 16) | (g << 8) | r;
+        if (scale === 1) {
+          dst[i] = abgr;
+        } else {
+          const ox = x * scale;
+          for (let sy = 0; sy < scale; sy++) {
+            const dr = drowBase + sy * dw + ox;
+            for (let sx = 0; sx < scale; sx++) dst[dr + sx] = abgr;
+          }
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 2. 10 DISTINCT PIXEL-ART CHAMPIONS (each with unique Melee archetype!)
+// ============================================================================
+// Helper to shift hex color hue/lightness cleanly for 100 distinct ramps
+function shiftHex(hexStr, dh, ds, dl) {
+  const s = hexStr.replace("#", "");
+  let r = parseInt(s.slice(0,2),16)/255, g = parseInt(s.slice(2,4),16)/255, b = parseInt(s.slice(4,6),16)/255;
+  const max = Math.max(r,g,b), min = Math.min(r,g,b);
+  let h = 0, sat = 0, l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+  }
+  h = (h + dh + 10) % 1;
+  sat = clamp(sat + ds, 0.08, 1);
+  l = clamp(l + dl, 0.05, 0.98);
+  const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
+  const f = (t) => {
+    t = (t + 1) % 1;
+    if (t < 1/6) return p + (q - p) * 6 * t;
+    if (t < 1/2) return q;
+    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+    return p;
+  };
+  const h2 = (v) => Math.round(clamp(v,0,1)*255).toString(16).padStart(2,"0");
+  return "#" + h2(f(h+1/3)) + h2(f(h)) + h2(f(h-1/3));
+}
+
+const TRIBES = [
+  { id:"royal",   label:"Hoàng Gia", baseRamp:["#1e0e06","#4a240e","#8f4b1a","#cc7a2b","#f5c156","#fff6cc"], eye:"#fff099", abds:["royal","sleek","royal","armored","royal"], dorsals:["crown_wings","gem_cluster","crown_wings","flame_spines","volt_arcs"], jaws:["royal","scythe","lance","heavy","pincer"],
+    names:["Kiến Chúa","Kiến Thái Hậu","Kiến Hoàng Đế","Kiến Cận Vệ Vàng","Kiến Kỵ Sĩ Hoàng Kim","Kiến Tể Tướng","Kiến Quý Tộc","Kiến Thiên Sứ Vàng","Kiến Vương Miện","Kiến Nhật Quang"] },
+  { id:"forest",  label:"Đại Lâm",   baseRamp:["#0b1c0e","#1c4223","#2f7539","#56b85c","#99f084","#eaffd4"], eye:"#d4ff66", abds:["round","blob","sleek","round","taper"], dorsals:["leaf_crest","gem_cluster","acid_sacs","leaf_crest","shadow_cape"], jaws:["leaf","pincer","fang","scythe","lance"],
+    names:["Kiến Rêu","Kiến Lá Ngọc","Kiến Cổ Thụ","Kiến Dương Xỉ","Kiến Nấm Rừng","Kiến Mật Rừng","Kiến Dây Leo","Kiến Trúc Xanh","Kiến Tinh Linh Lá","Kiến Thợ Săn Đại Lâm"] },
+  { id:"magma",   label:"Hỏa Ngục",  baseRamp:["#1f0604","#52120a","#a32a0f","#e65c17","#ffad33","#fff3b0"], eye:"#ffe666", abds:["spiked","armored","spiked","taper","royal"], dorsals:["flame_spines","chaos_horns","flame_spines","cyber_wing","flame_spines"], jaws:["heavy","scythe","heavy","fang","lance"],
+    names:["Kiến Dung Nham","Kiến Hỏa Long","Kiến Than Hồng","Kiến Núi Lửa","Kiến Tro Tàn","Kiến Diêm Vương","Kiến Nham Thạch","Kiến Bão Lửa","Kiến Phượng Hoàng","Kiến Lò Rèn"] },
+  { id:"frost",   label:"Băng Giá",  baseRamp:["#081829","#14385c","#2870ad","#56b0f0","#a6e4ff","#ffffff"], eye:"#e6fbff", abds:["crystal","sleek","crystal","armored","taper"], dorsals:["ice_shards","gem_cluster","ice_shards","crown_wings","ice_shards"], jaws:["lance","scythe","crystal","lance","pincer"],
+    names:["Kiến Băng","Kiến Tuyết Trắng","Kiến Sương Giá","Kiến Băng Hà","Kiến Cực Quang","Kiến Tinh Thể Băng","Kiến Gió Bắc","Kiến Bạch Long","Kiến Bão Tuyết","Kiến Lăng Kính Băng"] },
+  { id:"thunder", label:"Lôi Điện",  baseRamp:["#141108","#3d320d","#806917","#ccb029","#ffe44d","#ffffff"], eye:"#80e5ff", abds:["sleek","armored","sleek","spiked","taper"], dorsals:["volt_arcs","cyber_wing","volt_arcs","chaos_horns","volt_arcs"], jaws:["pincer","lance","scythe","mech","pincer"],
+    names:["Kiến Sét","Kiến Lôi Thần","Kiến Cao Áp","Kiến Tia Chớp","Kiến Bão Từ","Kiến Điện Quang","Kiến Kim Lôi","Kiến Sấm Rền","Kiến Tốc Độ Ánh Sáng","Kiến Xung Kích"] },
+  { id:"shadow",  label:"Hắc Ám",    baseRamp:["#0d051a","#231042","#4c2282","#8744cc","#c884ff","#f5e6ff"], eye:"#ff5c8a", abds:["taper","spiked","taper","crystal","sleek"], dorsals:["shadow_cape","chaos_horns","shadow_cape","volt_arcs","flame_spines"], jaws:["scythe","fang","scythe","lance","heavy"],
+    names:["Kiến Bóng Đêm","Kiến Hư Không","Kiến Ác Mộng","Kiến U Minh","Kiến Huyết Ảnh","Kiến Sát Thủ Đêm","Kiến Nhật Thực","Kiến Tử Thần","Kiến Oan Hồn","Kiến Vô Diện"] },
+  { id:"crystal", label:"Pha Lê",    baseRamp:["#091e24","#164d59","#288fa3","#50d4eb","#a3f5ff","#ffffff"], eye:"#ff85e0", abds:["crystal","royal","crystal","sleek","crystal"], dorsals:["gem_cluster","ice_shards","gem_cluster","crown_wings","gem_cluster"], jaws:["crystal","lance","crystal","royal","scythe"],
+    names:["Kiến Pha Lê","Kiến Lam Ngọc","Kiến Kim Cương","Kiến Hồng Ngọc","Kiến Thạch Anh","Kiến Lục Bảo","Kiến Xà Cừ","Kiến Ngũ Sắc","Kiến Kính Quang","Kiến Ngọc Bích"] },
+  { id:"acid",    label:"Độc Dược",  baseRamp:["#0f1f06","#284f0f","#52941b","#8fd92b","#d4ff4d","#f7ffd4"], eye:"#ff6b4a", abds:["blob","round","blob","taper","spiked"], dorsals:["acid_sacs","leaf_crest","acid_sacs","flame_spines","shadow_cape"], jaws:["fang","scythe","fang","pincer","heavy"],
+    names:["Kiến Axit","Kiến Độc Bào","Kiến Hủ Thực","Kiến Đầm Lầy","Kiến Mật Độc","Kiến Phóng Xạ","Kiến Lưu Huỳnh","Kiến Bọ Cạp Độc","Kiến Bào Tử Độc","Kiến Luyện Đan"] },
+  { id:"cyber",   label:"Cơ Khí",    baseRamp:["#0c121a","#1d2b3b","#3b5573","#6393ba","#67f0ff","#ffffff"], eye:"#ff47b6", abds:["armored","sleek","armored","crystal","spiked"], dorsals:["cyber_wing","volt_arcs","cyber_wing","gem_cluster","cyber_wing"], jaws:["mech","lance","mech","heavy","scythe"],
+    names:["Kiến Cyber","Kiến Titan Thép","Kiến Pháo Đài","Kiến Quang Học","Kiến Drone","Kiến Chiến Giáp","Kiến Lõi Lượng Tử","Kiến Plasma","Kiến Nano","Kiến Siêu Trí Tuệ"] },
+  { id:"chaos",   label:"Thần Thoại",baseRamp:["#1a0510","#4a0d2b","#9e1948","#e6396b","#7df9ff","#ffffff"], eye:"#ffe066", abds:["spiked","royal","crystal","taper","armored"], dorsals:["chaos_horns","crown_wings","flame_spines","shadow_cape","volt_arcs"], jaws:["scythe","royal","crystal","lance","heavy"],
+    names:["Kiến Hỗn Mang","Kiến Thần Long","Kiến Hắc Tinh","Kiến Vũ Trụ","Kiến Thời Không","Kiến Phá Thiên","Kiến Cổ Thần","Kiến Siêu Tân Tinh","Kiến Vô Cực","Kiến Sáng Thế"] },
+];
+
+const MELEE_POOL = ["sword","whip","hammer","spear","double","scythe","claw","spin"];
+const SPECIES = [];
+TRIBES.forEach((tr, ti) => {
+  tr.names.forEach((nm, ni) => {
+    const id = `${tr.id}_${ni + 1}`;
+    const hueShift = ni === 0 ? 0 : ((ni % 2 === 1 ? 1 : -1) * (0.025 + Math.floor(ni / 2) * 0.022));
+    const satShift = ni === 0 ? 0 : ((ni % 3 - 1) * 0.06);
+    const lgtShift = ni === 0 ? 0 : ((ni % 4 - 1.5) * 0.025);
+    const ramp = ni === 0 ? tr.baseRamp.slice() : tr.baseRamp.map((c, ci) =>
+      ci === 5 ? c : shiftHex(c, hueShift, satShift, lgtShift * (ci === 0 ? 0.5 : 1))
+    );
+    const melee = MELEE_POOL[(ti * 3 + ni) % MELEE_POOL.length];
+    const abd = tr.abds[ni % tr.abds.length];
+    const dorsal = tr.dorsals[ni % tr.dorsals.length];
+    const jaw = tr.jaws[ni % tr.jaws.length];
+    const eye = ni === 0 ? tr.eye : shiftHex(tr.eye, hueShift * 1.4, 0.05, 0);
+    const s2 = ((ti + ni) % 2 === 0) ? "beam" : "breath";
+    SPECIES.push({
+      id, name: nm, tribe: tr.id, tribeLabel: tr.label,
+      role: `${tr.label} • ${melee.toUpperCase()}`,
+      ramp, jaw, dorsal, abd, eye, melee, s2,
+      r: ramp.map(hex)
+    });
+  });
+});
+
+// Preserve exact iconic starter melee for the 10 tribe champions
+const CHAMP_OVERRIDES = {
+  0: { melee:"sword",  eye:"#fff099" },
+  10:{ melee:"whip",   eye:"#d4ff66" },
+  20:{ melee:"hammer", eye:"#ffe666" },
+  30:{ melee:"spear",  eye:"#e6fbff" },
+  40:{ melee:"double", eye:"#80e5ff" },
+  50:{ melee:"scythe", eye:"#ff5c8a" },
+  60:{ melee:"claw",   eye:"#ff85e0" },
+  70:{ melee:"whip",   eye:"#ff6b4a" },
+  80:{ melee:"spin",   eye:"#ff47b6" },
+  90:{ melee:"double", eye:"#ffe066" },
+};
+Object.entries(CHAMP_OVERRIDES).forEach(([k, v]) => Object.assign(SPECIES[+k], v));
+// Fix cyber visor check so ALL cyber tribe ants get cool cyber visor!
+const MELEE_NAMES = {
+  sword: "Sword Slash", whip: "Whip Crack", hammer: "Hammer Slam",
+  spear: "Spear Thrust", double: "Double Slash", scythe: "Scythe Reap",
+  claw: "Claw Swipe", spin: "Spin Slash"
+};
+
+// ============================================================================
+// 3. HANDCRAFTED HD PIXEL-ART ANT RENDERER (Fine 256×192, 10 Unique Silhouettes)
+// ============================================================================
+function pxRaw(S, x, y, c, a = 1) {
+  S._putRaw(S._mapX(x), S._mapY(y), c, a);
+}
+function polyGlow(S, x, y, c, k) {
+  S._glowRaw(S._mapX(x), S._mapY(y), c, k);
+}
+// Fine 1-px segment in raw 256x192 space (zero double-thick aliasing!)
+function fineLine(S, x0, y0, x1, y1, c, thick = 1) {
+  let px0 = S._mapX(x0), py0 = S._mapY(y0);
+  const px1 = S._mapX(x1), py1 = S._mapY(y1);
+  const dx = Math.abs(px1 - px0), dy = Math.abs(py1 - py0);
+  const sx = px0 < px1 ? 1 : -1, sy = py0 < py1 ? 1 : -1;
+  let err = dx - dy;
+  const off = Math.floor(thick / 2);
+  while (true) {
+    if (thick <= 1) S._putRaw(px0, py0, c, 1);
+    else for (let j = -off; j < thick - off; j++) for (let i = -off; i < thick - off; i++) S._putRaw(px0 + i, py0 + j, c, 1);
+    if (px0 === px1 && py0 === py1) break;
+    const e2 = err * 2;
+    if (e2 > -dy) { err -= dy; px0 += sx; }
+    if (e2 < dx) { err += dx; py0 += sy; }
+  }
+}
+// Tapered chitin segment (coxa -> femur -> tibia -> tarsus)
+function drawArtLeg(S, x0, y0, kx, ky, tx, ty, fx, fy, darkCol, midCol, hiCol) {
+  // Coxa/femur thicker & sculpted with top specular rim
+  fineLine(S, x0, y0, kx, ky, darkCol, 2.6);
+  fineLine(S, x0, y0 - 0.3, kx, ky - 0.3, midCol, 1.8);
+  fineLine(S, x0, y0 - 0.7, kx, ky - 0.7, hiCol, 1);
+  // Tibia slender tapered
+  fineLine(S, kx, ky, tx, ty, darkCol, 2.0);
+  fineLine(S, kx, ky - 0.2, tx, ty - 0.2, midCol, 1.2);
+  // Tarsus claw foot pad
+  fineLine(S, tx, ty, fx, fy, midCol, 1.6);
+  pxRaw(S, fx, fy, hiCol);
+  // Crisp knee joint specular dot
+  pxRaw(S, kx, ky - 0.6, 0xffffffff);
+}
+// Rotated shaded ellipse in raw 256x192 space with directional rim light & chitin plate stripes
+function rotEllipse(S, cx, cy, rx, ry, ang, fill, shadow, hi, specCol = 0xffffffff, stripes = 0, stripeCol = 0) {
+  const mx = S._mapX(cx), my = S._mapY(cy);
+  const rpx = rx * S.cs, rpy = ry * S.cs;
+  const maxR = Math.ceil(Math.max(rpx, rpy)) + 2;
+  const ca = Math.cos(S.flip ? -ang : ang), sa = Math.sin(S.flip ? -ang : ang);
+  const fx = S.flip ? -1 : 1;
+  for (let dy = -maxR; dy <= maxR; dy++) {
+    for (let dx = -maxR; dx <= maxR; dx++) {
+      const lx = dx * ca + dy * sa;
+      const ly = -dx * sa + dy * ca;
+      const nx = lx / rpx, ny = ly / rpy;
+      const d = nx * nx + ny * ny;
+      if (d <= 1.0) {
+        let c = fill;
+        // Directional top-left key light shading
+        if (ny < -0.35 && nx * fx < 0.45) c = hi;
+        else if (ny > 0.36 || nx * fx > 0.52) c = shadow;
+        // Curved chitin overlap plate seams
+        if (stripes > 0) {
+          const u = (nx + 1) * 0.5 * stripes;
+          const frac = u - Math.floor(u);
+          if (u > 0.65 && u < stripes - 0.35) {
+            if (frac < 0.14) c = stripeCol;
+            else if (frac < 0.28 && ny < 0.2) c = hi;
+          }
+        }
+        // Crisp glossy specular pill on upper curved shell
+        if (specCol && nx * fx > -0.48 && nx * fx < 0.18 && ny > -0.72 && ny < -0.42) {
+          c = specCol;
+        }
+        S._putRaw(mx + dx, my + dy, c, 1);
+      }
+    }
+  }
+}
+
+function drawAnt(S, sp, t, pose) {
+  const [c0, c1, c2, c3, c4, c5] = sp.r;
+  const { bob = 0, tilt = 0, jaw = 0, gait = 0, antW = 0, flash = false, squash = 1, upsideDown = false, showShadow = true } = pose;
+  S.flash = flash;
+  S.flashCol = 0xffffffff;
+
+  // Crisp soft dithered ground contact shadow
+  if (showShadow) {
+    const mx = S._mapX(0), my = S._mapY(0.5);
+    const rx = 31, ry = 4.5;
+    for (let dy = -5; dy <= 5; dy++) {
+      for (let dx = -rx; dx <= rx; dx++) {
+        const d = (dx / rx) ** 2 + (dy / ry) ** 2;
+        if (d <= 1) S._putRaw(mx + dx, my + dy, 0xff090706, (1 - d) * 0.72);
+      }
+    }
+  }
+
+  const inv = upsideDown ? -1 : 1;
+  const bx = 0;
+  const by = upsideDown ? -6.5 : -9.8 + bob;
+  const footY = upsideDown ? -12.5 : Math.min(0, bob * 0.78);
+  const outCol = mixCol(c0, 0xff060403, 0.65);
+
+  const lA = Math.sin(gait) * 2.8;
+  const lB = Math.sin(gait + Math.PI) * 2.8;
+  const liftA = Math.max(0, Math.cos(gait)) * (Math.abs(gait) > 0.01 ? 1.8 : 0) * inv;
+  const liftB = Math.max(0, Math.cos(gait + Math.PI)) * (Math.abs(gait) > 0.01 ? 1.8 : 0) * inv;
+
+  // Single unified 1-px outer silhouette mask across ENTIRE body!
+  S.beginSprite();
+
+  // ---- BACK LAYER: 3 Far articulated legs (cool/shaded for depth) ----
+  const legDark = mixCol(c0, c1, 0.5), legMid = c1, legHi = c2;
+  // Back far leg
+  drawArtLeg(S, bx - 4.5, by + 2.0 * inv, bx - 9.5 + lB * 0.6, by - 1.5 * inv, bx - 12.5 + lB, footY - liftB, bx - 11.2 + lB, footY - liftB, legDark, legMid, legHi);
+  // Mid far leg
+  drawArtLeg(S, bx + 0.0, by + 2.2 * inv, bx - 1.0 + lA * 0.6, by - 1.2 * inv, bx - 1.8 + lA,  footY - liftA, bx - 0.5 + lA,  footY - liftA, legDark, legMid, legHi);
+  // Front far leg
+  drawArtLeg(S, bx + 4.2, by + 2.0 * inv, bx + 7.2 + lB * 0.6, by - 1.2 * inv, bx + 8.5 + lB,  footY - liftB, bx + 9.8 + lB,  footY - liftB, legDark, legMid, legHi);
+
+  // ---- BACK DORSAL (wings / cape behind abdomen) ----
+  if (!upsideDown) {
+    if (sp.dorsal === "crown_wings") {
+      const wf = Math.sin(t * 22) * 1.9;
+      rotEllipse(S, bx - 6.4, by - 8.6 + wf * 0.5, 8.2, 2.5, -0.35, 0xffe2f2ff, 0xff8fb4dc, 0xffffffff, 0xffffffff, 0, 0);
+      fineLine(S, bx - 1.5, by - 5.5, bx - 12.2, by - 9.8 + wf * 0.5, c4, 1);
+      fineLine(S, bx - 3.0, by - 6.8, bx - 10.6, by - 7.8 + wf * 0.4, c5, 1);
+    } else if (sp.dorsal === "shadow_cape") {
+      const billow = Math.sin(t * 7.5) * 1.3;
+      fineLine(S, bx - 1.0, by - 2.5, bx - 13.5, by - 7.5 + billow, c2, 4);
+      fineLine(S, bx - 1.0, by - 3.2, bx - 12.5, by - 8.2 + billow, c3, 2);
+      fineLine(S, bx - 1.0, by - 1.0, bx - 14.5, by - 3.8 + billow * 0.7, c1, 3);
+      fineLine(S, bx - 12.5, by - 8.2 + billow, bx - 16.0, by - 6.0 + billow, c4, 1);
+    } else if (sp.dorsal === "cyber_wing") {
+      // Twin armored thruster wing-pod
+      fineLine(S, bx - 1.5, by - 4.0, bx - 8.5, by - 7.5, c1, 5);
+      fineLine(S, bx - 1.8, by - 4.5, bx - 8.0, by - 7.2, c3, 3);
+      fineLine(S, bx - 2.5, by - 5.2, bx - 7.2, by - 7.6, c4, 1);
+      // Thruster exhaust flame
+      const ef = 1.8 + Math.sin(t * 36) * 1.2;
+      fineLine(S, bx - 9.0, by - 7.5, bx - 9.5 - ef, by - 8.2, c4, 2);
+      pxRaw(S, bx - 10.0 - ef, by - 8.4, c5);
+    }
+  }
+
+  // ---- GASTER (Sculpted tilted ant abdomen with distinct species silhouettes!) ----
+  const ax = bx - 11.2, ay = by + (-2.4 - tilt * 3.0) * inv;
+  const gAng = (-0.28 - tilt * 0.2) * inv;
+
+  if (sp.abd === "royal") {
+    rotEllipse(S, ax - 0.5, ay - 0.5 * inv, 8.2, 5.4, gAng, c2, c1, c3, c5, 3, c0);
+    // Gold royal queen trim bands
+    fineLine(S, ax - 4.2, ay - 4.8 * inv, ax - 2.4, ay + 4.4 * inv, c4, 1);
+    fineLine(S, ax + 0.5, ay - 4.8 * inv, ax + 1.8, ay + 4.2 * inv, c4, 1);
+  } else if (sp.abd === "spiked") {
+    rotEllipse(S, ax, ay - 0.4 * inv, 7.4, 5.0, gAng, c2, c1, c3, c4, 2, c0);
+    // Bold basalt/chaos dorsal spikes
+    fineLine(S, ax - 5.0, ay - 3.5 * inv, ax - 8.8, ay - 9.2 * inv, c3, 3);
+    fineLine(S, ax - 5.0, ay - 3.5 * inv, ax - 8.8, ay - 9.2 * inv, c4, 1);
+    pxRaw(S, ax - 8.8, ay - 9.4 * inv, c5);
+    fineLine(S, ax - 0.8, ay - 4.6 * inv, ax - 2.2, ay - 10.2 * inv, c3, 3);
+    fineLine(S, ax - 0.8, ay - 4.6 * inv, ax - 2.2, ay - 10.2 * inv, c4, 1);
+    pxRaw(S, ax - 2.2, ay - 10.4 * inv, c5);
+    if (sp.tribe === "magma") {
+      // Glowing molten lava cracks on abdomen
+      fineLine(S, ax - 4.2, ay - 1.5, ax + 2.5, ay + 1.0, c4, 1);
+      fineLine(S, ax - 2.0, ay - 3.2, ax - 1.0, ay + 2.5, c5, 1);
+    } else if (sp.tribe === "chaos") {
+      // Split magenta/cyan chaos core crack
+      fineLine(S, ax - 4.5, ay - 1.2, ax + 2.5, ay + 0.8, c4, 1);
+    }
+  } else if (sp.abd === "crystal") {
+    // Crisp faceted diamond gem abdomen
+    const mx = S._mapX(ax), my = S._mapY(ay - 0.5 * inv);
+    const rx = 16, ry = 11;
+    for (let dy = -ry; dy <= ry; dy++) {
+      const w = Math.round(rx * (1 - Math.abs(dy) / (ry + 0.8)));
+      for (let dx = -w; dx <= w; dx++) {
+        let c = c2;
+        if (dy < -1 && dx < 2) c = c5;
+        else if (dy < 2 && dx < 5) c = c4;
+        else if (dx > 2) c = c3;
+        if (dy > 3 || dx > w - 3) c = c1;
+        S._putRaw(mx + dx, my + dy, c, 1);
+      }
+    }
+    // Internal diamond facet lines
+    fineLine(S, ax - 3.2, ay - 4.2, ax + 2.5, ay + 2.8, c5, 1);
+    fineLine(S, ax - 5.5, ay - 0.5, ax + 5.5, ay - 0.5, c1, 1);
+  } else if (sp.abd === "armored") {
+    // Hard-edged mechanical plate abdomen with glowing cyan circuit line
+    rotEllipse(S, ax, ay - 0.5 * inv, 7.6, 5.2, gAng, c2, c1, c3, c4, 3, c0);
+    fineLine(S, ax - 5.2, ay - 1.8 * inv, ax + 4.8, ay - 1.2 * inv, c4, 2);
+    fineLine(S, ax - 4.8, ay - 1.8 * inv, ax + 4.4, ay - 1.2 * inv, c5, 1);
+    fineLine(S, ax - 5.8, ay + 1.2 * inv, ax + 5.0, ay + 1.6 * inv, c0, 1);
+  } else if (sp.abd === "blob") {
+    // Translucent swollen toxic-green alchemist sac with sloshing inner bubbles
+    rotEllipse(S, ax - 0.5, ay - 0.8 * inv, 8.2, 5.8, gAng, c2, c1, c4, c5, 0, 0);
+    const by1 = Math.sin(t * 5.2) * 1.1;
+    rotEllipse(S, ax - 2.6, ay - 1.2 + by1 * 0.5, 1.8, 1.8, 0, c4, c3, c5, 0xffffffff, 0, 0);
+    rotEllipse(S, ax + 1.4, ay + 0.6 - by1 * 0.4, 1.4, 1.4, 0, c4, c3, c5, 0xffffffff, 0, 0);
+  } else if (sp.abd === "taper") {
+    // Sleek scorpion-like shadow stinger gaster
+    rotEllipse(S, ax + 0.5, ay - 0.2 * inv, 7.2, 4.1, gAng, c2, c1, c3, c4, 3, c0);
+    fineLine(S, ax - 5.2, ay - 0.6 * inv, ax - 11.2, ay - 3.6 * inv, c2, 4);
+    fineLine(S, ax - 10.5, ay - 3.4 * inv, ax - 13.8, ay - 6.8 * inv, c3, 2);
+    fineLine(S, ax - 13.2, ay - 6.2 * inv, ax - 11.5, ay - 8.2 * inv, c5, 1);
+  } else if (sp.abd === "sleek") {
+    // Aerodynamic thunder-wasp striped abdomen
+    rotEllipse(S, ax, ay - 0.5 * inv, 7.8, 4.6, gAng, c2, c1, c4, c5, 4, c0);
+    fineLine(S, ax - 5.8, ay - 0.5 * inv, ax - 9.2, ay - 1.8 * inv, c4, 2);
+    pxRaw(S, ax - 9.6, ay - 2.0 * inv, c5);
+  } else {
+    // Moss rounded gaster with dappled botanical leaf pattern
+    rotEllipse(S, ax - 0.3, ay - 0.6 * inv, 7.6, 5.4, gAng, c2, c1, c3, c4, 2, c0);
+    rotEllipse(S, ax - 2.8, ay - 2.6, 2.2, 1.2, -0.3, c4, c3, c5, 0, 0, 0);
+  }
+
+  // ---- PETIOLE + POST-PETIOLE (Iconic thin ant waist!) ----
+  rotEllipse(S, bx - 4.0, by + 0.4 * inv, 2.0, 1.5, 0, c2, c1, c3, 0, 0, 0);
+  rotEllipse(S, bx - 2.2, by + 0.1 * inv, 1.6, 1.3, 0, c2, c1, c4, 0, 0, 0);
+
+  // ---- FRONT DORSAL TRAITS (Crests, spikes, flames, arcs, horns) ----
+  if (!upsideDown) {
+    if (sp.dorsal === "crown_wings") {
+      const wf = Math.sin(t * 18) * 1.4;
+      rotEllipse(S, bx - 2.8, by - 7.0 + wf * 0.4, 7.0, 2.1, -0.18, 0xffeef8ff, 0xffa6c9ee, 0xffffffff, 0xffffffff, 0, 0);
+      fineLine(S, bx + 1.0, by - 4.8, bx - 7.8, by - 8.2 + wf * 0.4, c4, 1);
+    } else if (sp.dorsal === "flame_spines") {
+      for (let i = 0; i < 3; i++) {
+        const fx = bx - 4.2 + i * 3.0;
+        const fh = 4.2 + Math.sin(t * 16 + i * 1.7) * 1.8;
+        fineLine(S, fx, by - 3.0, fx - 1.2, by - 3.0 - fh, c3, 3);
+        fineLine(S, fx, by - 3.0, fx - 1.0, by - 2.6 - fh * 0.85, c4, 2);
+        pxRaw(S, fx - 1.2, by - 3.6 - fh, c5);
+      }
+    } else if (sp.dorsal === "ice_shards") {
+      fineLine(S, bx - 2.2, by - 3.0, bx - 5.2, by - 9.2, c4, 3);
+      fineLine(S, bx - 2.2, by - 3.0, bx - 5.2, by - 9.2, c5, 1);
+      fineLine(S, bx + 1.0, by - 3.2, bx + 2.4, by - 10.2, c4, 2);
+      pxRaw(S, bx + 2.4, by - 10.5, 0xffffffff);
+    } else if (sp.dorsal === "gem_cluster") {
+      fineLine(S, bx - 2.0, by - 3.0, bx - 4.5, by - 8.5, c4, 3);
+      fineLine(S, bx + 1.8, by - 3.0, bx + 4.2, by - 7.6, c5, 2);
+      pxRaw(S, bx - 4.6, by - 8.8, 0xffffffff);
+    } else if (sp.dorsal === "chaos_horns") {
+      fineLine(S, bx - 2.2, by - 3.2, bx - 6.8, by - 10.8, c3, 3);
+      fineLine(S, bx - 2.2, by - 3.2, bx - 6.8, by - 10.8, c4, 1);
+      fineLine(S, bx + 1.8, by - 3.2, bx + 1.2, by - 11.8, c2, 3);
+      fineLine(S, bx + 1.8, by - 3.2, bx + 1.2, by - 11.8, c5, 1);
+    } else if (sp.dorsal === "leaf_crest") {
+      rotEllipse(S, bx - 1.5, by - 5.2, 5.2, 2.0, -0.25, c3, c1, c4, c5, 0, 0);
+      fineLine(S, bx - 5.8, by - 4.4, bx + 2.2, by - 6.0, c5, 1);
+      rotEllipse(S, bx + 1.2, by - 6.2, 2.8, 1.3, 0.35, c4, c2, c5, 0, 0, 0);
+    } else if (sp.dorsal === "volt_arcs") {
+      const j = Math.sin(t * 32) * 1.4;
+      fineLine(S, bx - 4.5, by - 5.2, bx - 0.5, by - 8.0 + j, c4, 2);
+      fineLine(S, bx - 0.5, by - 8.0 + j, bx + 4.5, by - 5.0, c5, 1);
+    }
+  }
+
+  // ---- THORAX (Arched muscular pronotum + shoulder highlight) ----
+  rotEllipse(S, bx + 1.2, by + 0.1 * inv, 5.4, 3.8 * squash, 0.12 * inv, c2, c1, c3, c4, 0, 0);
+  rotEllipse(S, bx + 2.2, by - 1.5 * inv, 3.2, 1.6 * squash, -0.15 * inv, c3, c2, c4, c5, 0, 0);
+  // Pronotum collar ring separating thorax & head
+  fineLine(S, bx + 4.8, by - 2.4 * inv, bx + 5.2, by + 2.2 * inv, c0, 1);
+
+  // ---- NEAR LAYER: 3 Articulated legs (bright chitin + crisp knee glints) ----
+  // Back near leg
+  drawArtLeg(S, bx - 2.8, by + 2.2 * inv, bx - 7.8 + lA * 0.6, by - 0.8 * inv, bx - 10.2 + lA, footY - liftA, bx - 8.8 + lA, footY - liftA, c1, c3, c4);
+  // Mid near leg
+  drawArtLeg(S, bx + 1.5, by + 2.4 * inv, bx + 1.2 + lB * 0.6, by - 0.5 * inv, bx + 1.6 + lB,  footY - liftB, bx + 3.0 + lB,  footY - liftB, c1, c3, c4);
+  // Front near leg
+  drawArtLeg(S, bx + 5.0, by + 2.0 * inv, bx + 8.5 + lA * 0.6, by - 0.8 * inv, bx + 10.4 + lA, footY - liftA, bx + 11.8 + lA, footY - liftA, c1, c3, c4);
+
+  // ---- HEROIC SCULPTED HEAD ----
+  const hx = bx + 9.6, hy = by + (-2.2 + tilt * 2.5) * inv;
+  rotEllipse(S, hx, hy, 5.8, 4.9, (-0.12 + tilt * 0.15) * inv, c2, c1, c3, c4, 0, 0);
+  // Forehead curved armor highlight
+  rotEllipse(S, hx - 0.8, hy - 2.2 * inv, 3.6, 1.8, -0.2 * inv, c4, c3, c5, 0, 0, 0);
+
+  // Species Head Ornaments
+  if (!upsideDown && sp.dorsal === "crown_wings") {
+    // Tiered gold royal crown
+    fineLine(S, hx - 3.6, hy - 6.2, hx + 3.6, hy - 6.2, c4, 3);
+    fineLine(S, hx - 3.2, hy - 7.5, hx - 3.6, hy - 9.4, c5, 2);
+    fineLine(S, hx + 0.0, hy - 7.5, hx + 0.0, hy - 10.6, c5, 2);
+    fineLine(S, hx + 3.2, hy - 7.5, hx + 3.6, hy - 9.4, c5, 2);
+    pxRaw(S, hx, hy - 7.0, hex("#ff4a6e")); // royal ruby gem!
+  } else if (!upsideDown && sp.tribe === "frost") {
+    fineLine(S, hx - 1.5, hy - 5.2, hx - 3.5, hy - 9.2, c4, 2);
+    fineLine(S, hx + 1.5, hy - 5.4, hx + 2.5, hy - 9.6, c5, 2);
+  } else if (!upsideDown && sp.tribe === "chaos") {
+    fineLine(S, hx - 1.2, hy - 5.2, hx - 4.5, hy - 10.2, c3, 2);
+    fineLine(S, hx + 1.8, hy - 5.0, hx + 4.8, hy - 9.8, c4, 2);
+  }
+
+  // ---- JOINTED ELBOWED ANTENNAE (dual scape -> funiculus -> glowing club) ----
+  const aw = Math.sin(t * 6.8 + antW) * 1.25;
+  fineLine(S, hx + 0.6, hy - 4.4 * inv, hx + 3.6, hy + (-9.2 - aw * 0.4) * inv, c1, 1.5);
+  fineLine(S, hx + 3.6, hy + (-9.2 - aw * 0.4) * inv, hx + 8.6, hy + (-8.4 - aw * 0.6) * inv, c3, 1);
+  pxRaw(S, hx + 8.8, hy + (-8.4 - aw * 0.6) * inv, c4);
+  fineLine(S, hx + 1.8, hy - 4.2 * inv, hx + 5.6, hy + (-8.8 + aw) * inv, c2, 2.0);
+  pxRaw(S, hx + 5.6, hy + (-8.8 + aw) * inv, c4);
+  fineLine(S, hx + 5.6, hy + (-8.8 + aw) * inv, hx + 11.4, hy + (-7.6 + aw * 1.35) * inv, c4, 1.2);
+  fineLine(S, hx + 10.6, hy + (-7.8 + aw * 1.3) * inv, hx + 12.2, hy + (-7.2 + aw * 1.4) * inv, c5, 1.8);
+  pxRaw(S, hx + 12.3, hy + (-7.2 + aw * 1.4) * inv, 0xffffffff);
+
+  // ---- ARTICULATED DUAL MANDIBLES (Sculpted serrated blades + inner teeth) ----
+  const jo = jaw * 2.3;
+  const jLen = sp.jaw === "scythe" ? 8.8 : sp.jaw === "lance" ? 10.0 : sp.jaw === "heavy" ? 6.6 : 5.8;
+  fineLine(S, hx + 3.0, hy + 0.8 * inv, hx + 4.2, hy + 2.8 * inv, c1, 1.5);
+  fineLine(S, hx + 4.0, hy + 0.0 * inv, hx + 4.0 + jLen * 0.55, hy + (-0.4 - jo * 0.25) * inv, c3, 2.4);
+  fineLine(S, hx + 4.0 + jLen * 0.55, hy + (-0.4 - jo * 0.25) * inv, hx + 4.0 + jLen, hy + (-1.4 - jo * 0.5) * inv, c4, 2.0);
+  fineLine(S, hx + 4.2, hy - 0.5 * inv, hx + 4.0 + jLen, hy + (-1.6 - jo * 0.5) * inv, c5, 1.0);
+  pxRaw(S, hx + 4.0 + jLen * 0.42, hy + (0.6 - jo * 0.2) * inv, c5);
+  pxRaw(S, hx + 4.0 + jLen * 0.72, hy + (0.1 - jo * 0.35) * inv, c5);
+  fineLine(S, hx + 3.8, hy + 2.1 * inv, hx + 3.8 + jLen * 0.92, hy + (2.5 + jo) * inv, c2, 2.2);
+  fineLine(S, hx + 3.8, hy + 1.8 * inv, hx + 3.8 + jLen * 0.92, hy + (2.2 + jo) * inv, c4, 1.0);
+  fineLine(S, hx + 3.8 + jLen * 0.92, hy + (2.5 + jo) * inv, hx + 5.0 + jLen, hy + (0.6 + jo) * inv, c4, 1.3);
+  if (sp.jaw === "scythe" || sp.jaw === "crystal" || sp.jaw === "lance") {
+    fineLine(S, hx + 3.8 + jLen, hy + (-1.2 - jo * 0.5) * inv, hx + 5.8 + jLen, hy + (-3.0 - jo * 0.5) * inv, c5, 1.2);
+    pxRaw(S, hx + 5.8 + jLen, hy + (-3.1 - jo * 0.5) * inv, 0xffffffff);
+  }
+
+  // ---- UNIFIED RAZOR-SHARP 1-PX OUTER SILHOUETTE OUTLINE ----
+  S.endSpriteOutline(outCol);
+
+  // ---- EXPRESSIVE POST-OUTLINE EYE (4x4 crisp dark socket + glowing iris + highlight) ----
+  const eyeCol = hex(sp.eye);
+  const emx = S._mapX(hx + 1.4), emy = S._mapY(hy - 1.2 * inv);
+  if (pose.sleepEye) {
+    fineLine(S, hx - 0.2, hy - 1.0, hx + 3.4, hy - 1.0, outCol, 2);
+  } else if (upsideDown) {
+    fineLine(S, hx + 0.0, hy - 2.2, hx + 2.8, hy + 0.6, eyeCol, 2);
+    fineLine(S, hx + 2.8, hy - 2.2, hx + 0.0, hy + 0.6, eyeCol, 2);
+  } else if (sp.tribe === "cyber") {
+    // Sleek glowing cyber visor strip!
+    S.rect(hx - 0.5, hy - 2.1, 4.8, 1.8, outCol);
+    S.rect(hx + 0.0, hy - 1.8, 4.0, 1.2, eyeCol);
+    S._putRaw(S._mapX(hx + 3.2), S._mapY(hy - 1.6), 0xffffffff, 1);
+    polyGlow(S, hx + 2.2, hy - 1.2, eyeCol, 0.75);
+  } else {
+    // 5x5 crisp dark eye socket with bright colored iris + white specular dot
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) <= 3) S._putRaw(emx + dx, emy + dy, outCol, 1);
+      }
+    }
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        S._putRaw(emx + dx + (S.flip ? -0.5 : 0.5)|0, emy + dy, (dy > 0 ? mixCol(eyeCol, outCol, 0.35) : eyeCol), 1);
+      }
+    }
+    S._putRaw(emx + (S.flip ? -1 : 1), emy - 1, 0xffffffff, 1);
+    polyGlow(S, hx + 1.8, hy - 1.2, eyeCol, 0.6);
+  }
+
+  // ---- POST-OUTLINE ADDITIVE GLOWS & FLOATING ACCENTS ----
+  if (!upsideDown && !S.tint && !S.flash) {
+    if (sp.abd === "crystal") S.discGlow(ax - 0.5, ay - 0.5, 6.5, c4, 0.35);
+    if (sp.abd === "armored") S.discGlow(ax - 0.5, ay - 1.5, 5.0, c4, 0.4);
+    if (sp.abd === "blob") {
+      const bub = Math.sin(t * 7) * 1.4;
+      rotEllipse(S, ax - 3.5, ay - 7.8 - bub, 1.4, 1.4, 0, c4, c3, c5, 0xffffffff, 0, 0);
+      polyGlow(S, ax - 3.5, ay - 7.8 - bub, c4, 0.7);
+    }
+    if (sp.dorsal === "crown_wings") {
+      S.discGlow(bx - 3.0, by - 7.0, 6.5, c4, 0.28);
+      polyGlow(S, hx, hy - 8.5, c4, 0.65);
+    } else if (sp.dorsal === "flame_spines") {
+      S.discGlow(bx - 1.0, by - 6.5, 5.5, c4, 0.45);
+    } else if (sp.dorsal === "ice_shards" || sp.dorsal === "gem_cluster") {
+      S.discGlow(bx, by - 6.5, 5.2, c4, 0.4);
+    } else if (sp.dorsal === "cyber_wing") {
+      S.discGlow(bx - 7.5, by - 7.5, 4.5, c4, 0.55);
+    } else if (sp.dorsal === "chaos_horns") {
+      S.discGlow(bx - 2.0, by - 8.0, 5.8, c4, 0.45);
+    } else if (sp.dorsal === "volt_arcs") {
+      S.discGlow(bx, by - 6.5, 5.0, c4, 0.55);
+    }
+  }
+
+  S.flash = false;
+}
+
+// ============================================================================
+// 4. FULL COMBAT, MOVEMENT, MELEE (8 STYLES), 4 SKILLS & LIFE VFX
+// ============================================================================
+function drawAmbient(S, sp, t) {
+  for (let i = 0; i < 6; i++) {
+    const p = ((t * 0.42 + i * 0.17) % 1);
+    const px = Math.sin(i * 2.4 + t * 1.8) * 18;
+    const py = -2 - p * 26;
+    const col = i % 2 === 0 ? sp.r[4] : sp.r[5];
+    S.put(px, py, col, Math.sin(p * Math.PI) * 0.8);
+    S.glow(px, py, sp.r[3], Math.sin(p * Math.PI) * 0.3);
+  }
+}
+
+function drawDust(S, x, y, p, col) {
+  for (let i = 0; i < 5; i++) {
+    const dx = x - (i * 4 + p * 12);
+    const dy = y - Math.sin(p * Math.PI + i * 0.4) * (3 + (i % 2) * 3);
+    S.rect(Math.round(dx), Math.round(dy), i % 2 === 0 ? 2 : 1, i % 2 === 0 ? 2 : 1, col, (1 - p) * 0.75);
+  }
+}
+
+function drawMeleeByType(S, sp, t, layer, forceType = null, phaseOverride = null) {
+  const mType = forceType || sp.melee;
+  const cyc = phaseOverride !== null ? phaseOverride : ((t * 1.55) % 1);
+  if (cyc < 0.20 || cyc > 0.86) return;
+  const p = (cyc - 0.20) / 0.66;
+  const fade = p < 0.26 ? 1 : 1 - smooth((p - 0.26) / 0.74);
+  const cx = 13, cy = -11;
+
+  if (layer === "back") {
+    if (p < 0.45) S.discGlow(cx + 10, cy, 18 * (1 - p), sp.r[3], 0.32 * fade);
+    return;
+  }
+
+  if (mType === "claw") {
+    // 3 sharp parallel diagonal claw gashes
+    for (let i = -1; i <= 1; i++) {
+      const lp = clamp((p - (i + 1) * 0.08) / 0.72);
+      if (lp <= 0) continue;
+      const ox = cx + 8 + i * 3, oy = cy + i * 5;
+      S.line(ox - 7, oy - 10, ox + 11 * lp + 2, oy + 9 * lp, i === 0 ? 0xffffffff : sp.r[4], fade * (1 - lp * 0.4), i === 0 ? 2 : 1);
+      S.glow(ox + 5 * lp, oy + 4 * lp, sp.r[4], 0.55 * fade);
+    }
+  } else if (mType === "hammer") {
+    // Heavy overhead slam hitting y = 0 + shock debris!
+    const fall = Math.min(1, p * 2.4);
+    const hx = cx + 18, hy = -28 + fall * 26;
+    S.line(cx + 2, cy - 2, hx, hy, sp.r[2], fade, 2);
+    S.rect(hx - 6, hy - 5, 12, 9, sp.r[0], fade);
+    S.rect(hx - 5, hy - 4, 10, 7, sp.r[4], fade);
+    S.rect(hx - 4, hy - 3, 8, 2, sp.r[5], fade);
+    if (fall >= 0.94) {
+      const cp = (p - 0.39) / 0.61;
+      S.star(hx, 0, (1 - cp) * 16, 1.8, 0xffffffff, sp.r[4], 0.95);
+      for (let i = -3; i <= 3; i++) {
+        if (i === 0) continue;
+        const dx = hx + i * (4 + cp * 10);
+        const dy = -Math.sin(cp * Math.PI) * (8 + (Math.abs(i) % 2) * 6);
+        S.rect(dx, dy, 2, 2, i % 2 === 0 ? sp.r[4] : sp.r[2], 1 - cp);
+      }
+    }
+  } else if (mType === "spear") {
+    // Blistering horizontal piercing lance
+    const len = 36 + p * 20;
+    const x0 = cx + 2 + p * 8;
+    for (let x = 0; x < len; x++) {
+      const u = x / len;
+      const col = u > 0.72 ? 0xffffffff : rampAt(sp.r, 0.4 + u * 0.55);
+      S.put(x0 + x, cy, col, fade);
+      if (u < 0.85) S.put(x0 + x, cy - 1, sp.r[4], fade * 0.85);
+      if (u > 0.55) S.glow(x0 + x, cy, sp.r[4], fade * 0.6);
+    }
+    S.line(x0 + 4, cy - 5, x0 + 18, cy - 5, sp.r[5], fade * 0.65);
+    S.line(x0 + 10, cy + 5, x0 + 26, cy + 5, sp.r[4], fade * 0.65);
+    S.star(x0 + len, cy, (1 - p) * 9, 1.2, 0xffffffff, sp.r[4], 0.8);
+  } else if (mType === "double") {
+    // X-combo dual crescents
+    const e1 = -1.2 + smooth(Math.min(1, p * 2.4)) * 2.4;
+    S.crescent(cx, cy, 18 + p * 3, 4.2 * (1 - p * 0.6), e1 - 1.5, e1, sp.r, fade, 0.75);
+    if (p > 0.16) {
+      const p2 = (p - 0.16) / 0.84;
+      const e2 = 1.2 - smooth(Math.min(1, p2 * 2.4)) * 2.4;
+      S.crescent(cx + 2, cy, 15 + p2 * 4, 3.6 * (1 - p2 * 0.6), e2 + 1.4, e2, sp.r, fade, 0.7);
+    }
+  } else if (mType === "scythe") {
+    // Wide horizontal reaping crescent
+    const e = -1.7 + smooth(Math.min(1, p * 1.9)) * 3.2;
+    S.crescent(cx + 2, cy + 2, 24 + p * 5, 5.4 * (1 - p * 0.65), e - 2.1, e, sp.r, fade, 0.8, 0.55);
+  } else if (mType === "whip") {
+    // S-curve snapping pixel lash with tip flare!
+    const len = 42 + p * 14;
+    let lx = cx, ly = cy;
+    for (let i = 1; i <= 18; i++) {
+      const u = i / 18;
+      const wx = cx + u * len;
+      const wy = cy + Math.sin(u * Math.PI * 2.4 + p * 10) * 6 * (1 - u * 0.45);
+      S.line(lx, ly, wx, wy, rampAt(sp.r, 0.35 + u * 0.6), fade, u < 0.4 ? 2 : 1);
+      S.glow(wx, wy, sp.r[4], 0.38 * fade);
+      lx = wx; ly = wy;
+    }
+    S.star(lx, ly, (1 - p) * 10, 1.3, 0xffffffff, sp.r[4], 0.9);
+  } else if (mType === "spin") {
+    // Rotating 4-blade angular cross crescent around the ant
+    const ang = t * 18;
+    for (let i = 0; i < 4; i++) {
+      const a0 = ang + (i * Math.PI) / 2;
+      S.crescent(0, -10, 22 + p * 4, 3.0 * (1 - p * 0.5), a0, a0 + 0.85, sp.r, fade, 0.65, 0.72);
+    }
+  } else {
+    // Signature sword-slash crescent
+    const sweepEnd = -1.25 + smooth(Math.min(1, p * 2.2)) * 2.65;
+    const sweepStart = sweepEnd - (1.65 - p * 0.85);
+    S.crescent(cx, cy, 18 + p * 4, 4.8 * (1 - p * 0.65), sweepStart, sweepEnd, sp.r, fade, 0.75);
+    if (p > 0.12 && p < 0.78) S.crescent(cx, cy, 13 + p * 3, 2.2 * (1 - p * 0.6), sweepStart + 0.2, sweepEnd - 0.18, sp.r, fade * 0.7, 0.4);
+    if (p > 0.18 && p < 0.56) {
+      const tp = (p - 0.18) / 0.38;
+      S.star(cx + Math.cos(sweepEnd) * 19, cy + Math.sin(sweepEnd) * 15, (1 - tp) * 10, 1.4, 0xffffffff, sp.r[4], 0.9);
+    }
+  }
+
+  // Common crisp gravity sparks bouncing on y = 0
+  for (let i = 0; i < 6; i++) {
+    const ang = -1.0 + i * 0.38;
+    const spd = 24 + (i % 3) * 13;
+    const vx = Math.cos(ang) * spd, vy = Math.sin(ang) * spd - 10;
+    const sx = cx + 12 + vx * p;
+    let sy = cy + vy * p + 48 * p * p;
+    if (sy > 0) sy = -Math.abs(sy) * 0.28;
+    S.put(sx, sy, i % 3 === 0 ? 0xffffffff : sp.r[4], fade);
+    S.glow(sx, sy, sp.r[4], fade * 0.5);
+  }
+}
+
+function drawGuardFX(S, sp, t, layer) {
+  if (layer === "back") { S.discGlow(12, -10, 18, sp.r[3], 0.24); return; }
+  const cyc = (t * 1.2) % 1;
+  const ripple = Math.sin(cyc * Math.PI * 2) * 0.5 + 0.5;
+  const hit = cyc > 0.62 && cyc < 0.88;
+  const hp = hit ? (cyc - 0.62) / 0.26 : 0;
+
+  for (let y = -22; y <= 0; y++) {
+    const ny = (y + 11) / 11;
+    const curveX = 21 - ny * ny * 7.5;
+    const rim = Math.abs(ny) > 0.88;
+    S.put(curveX, y, hit && hp < 0.35 ? 0xffffffff : sp.r[4]);
+    S.put(curveX + 1, y, sp.r[5], 0.75);
+    S.glow(curveX, y, sp.r[4], hit ? 0.95 : 0.45);
+    for (let x = 13; x < curveX; x++) {
+      const cell = ((x + y) & 3) === 0 || ((x - y) & 3) === 0;
+      const wave = Math.abs((y + 11) - ((cyc * 26) - 13)) < 2.2;
+      if (rim || cell || wave) {
+        S.put(x, y, (hit && hp < 0.3) || wave ? sp.r[5] : sp.r[3], rim ? 0.9 : wave ? 0.85 : 0.42 + ripple * 0.15);
+      }
+    }
+  }
+  for (let x = 10; x <= 21; x++) { S.put(x, 0, sp.r[4], 0.65); S.glow(x, 0, sp.r[3], 0.35); }
+  if (hit) {
+    S.star(21, -11, (1 - hp) * 11, 1.3, 0xffffffff, sp.r[4], 0.95);
+    for (let i = 0; i < 6; i++) {
+      const ang = -1.2 + i * 0.48;
+      S.put(22 + Math.cos(ang) * hp * 24, -11 + Math.sin(ang) * hp * 20 + hp * hp * 14, i % 2 === 0 ? 0xffffffff : sp.r[4], 1 - hp);
+    }
+  }
+}
+
+function drawHurtFX(S, sp, t, layer) {
+  const cyc = (t * 1.15) % 1;
+  if (cyc > 0.72) return;
+  const p = cyc / 0.72;
+  const cx = 3, cy = -10;
+  if (layer === "back") {
+    if (p < 0.32) S.discGlow(cx, cy, 24 * (1 - p), hex("#ff4747"), 0.55 * (1 - p / 0.32));
+    return;
+  }
+  if (p < 0.34) {
+    const sp_ = p / 0.34;
+    const len = lerp(16, 22, sp_) * (1 - sp_ * 0.35);
+    S.star(cx, cy, len, 2.2 * (1 - sp_ * 0.65), 0xffffffff, hex("#ff6b4a"), 0.95);
+    const d = Math.round(len * 0.7);
+    S.line(cx - d, cy - d, cx + d, cy + d, sp_ < 0.3 ? 0xffffffff : hex("#ffc23d"));
+    S.line(cx - d, cy + d, cx + d, cy - d, sp_ < 0.3 ? 0xffffffff : hex("#ffc23d"));
+  }
+  for (let i = 0; i < 10; i++) {
+    const ang = (i / 10) * Math.PI * 2 + 0.3;
+    const spd = 22 + (i % 3) * 14;
+    const px = cx + Math.cos(ang) * spd * p;
+    let py = cy + (Math.sin(ang) * spd - 16) * p + 68 * p * p;
+    if (py > 0) py = -Math.abs(py % 6) * (1 - p) * 0.6;
+    const col = i % 2 === 0 ? hex("#ff6b4a") : i % 3 === 0 ? 0xffffffff : sp.r[3];
+    S.rect(Math.round(px), Math.round(py), i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, col, 1 - p);
+    S.glow(px, py, hex("#ff8a2a"), (1 - p) * 0.55);
+  }
+}
+
+function drawSkill1FX(S, sp, t, layer) {
+  const cyc = (t * 0.85) % 1;
+  const rise = smooth(Math.min(1, cyc * 2.1));
+  const fade = cyc < 0.65 ? 1 : 1 - smooth((cyc - 0.65) / 0.35);
+  const [, c1, , c3, c4, c5] = sp.r;
+  if (layer === "back") {
+    const rx = 14 + rise * 30;
+    S.discGlow(0, -14, 34 * fade, c3, 0.32 * fade);
+    for (let x = -rx; x <= rx; x++) {
+      const f = 1 - Math.abs(x) / rx;
+      S.put(x, 0, rampAt(sp.r, f * 0.9), fade); S.put(x, 1, c1, fade * 0.65); S.glow(x, 0, c4, f * 0.65 * fade);
+    }
+    const colH = 68 * rise;
+    const colW = (11 + Math.sin(t * 16) * 2) * fade;
+    for (let y = 0; y >= -colH; y--) {
+      const v = Math.abs(y) / Math.max(1, colH);
+      const w = colW * (1 - v * 0.38) + Math.sin(t * 22 + y * 0.25) * 2.2;
+      for (let x = -w; x <= w; x++) {
+        const edge = 1 - Math.abs(x) / Math.max(1, w);
+        const heat = edge * 0.72 + (1 - v) * 0.35;
+        if (heat + hash2(x, Math.round(y + t * 28)) * 0.28 > 0.36) {
+          S.put(x, y, rampAt(sp.r, heat), fade * (0.55 + edge * 0.45));
+          if (edge > 0.55) S.glow(x, y, c4, 0.35 * fade * edge);
+        }
+      }
+    }
+    return;
+  }
+  for (let i = 0; i < 14; i++) {
+    const u = ((t * 0.9 + i * 0.072) % 1);
+    const x = Math.sin(i * 3.1 + t * 2.8) * (10 + u * 22), y = -u * 70;
+    S.rect(Math.round(x), Math.round(y), i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1, i % 3 === 0 ? c5 : c4, Math.sin(u * Math.PI) * fade);
+    S.glow(x, y, c4, Math.sin(u * Math.PI) * 0.55 * fade);
+  }
+  for (let i = -2; i <= 2; i++) {
+    if (i === 0) continue;
+    const sx = i * 11, sh = (10 + (3 - Math.abs(i)) * 4) * rise * fade;
+    S.line(sx, 0, sx + i * 1.2, -sh, c4, fade, 2); S.put(sx + i * 1.2, -sh - 1, c5, fade);
+  }
+}
+
+function drawSkill2FX(S, sp, t, layer) {
+  const mx = 14, my = -11;
+  const cyc = (t * 1.35) % 1;
+  const len = 72 * smooth(Math.min(1, cyc * 3.2));
+  const fade = cyc < 0.72 ? 1 : 1 - smooth((cyc - 0.72) / 0.28);
+  if (layer === "back") { S.discGlow(mx + 2, my, 12, sp.r[4], 0.55 * fade); return; }
+  S.star(mx, my, 7 + Math.sin(t * 28) * 2, 1.3, 0xffffffff, sp.r[4], 0.85 * fade);
+  for (let x = 0; x <= len; x++) {
+    const u = x / Math.max(1, len);
+    const wave = Math.sin(t * 26 - x * 0.28) * (1.2 + u * 2.2);
+    const hw = (sp.s2 === "beam" ? 4.2 : 2.8 + u * 6.5) * fade;
+    for (let dy = -hw; dy <= hw; dy++) {
+      const f = 1 - Math.abs(dy) / Math.max(1, hw);
+      S.put(mx + x, my + dy + wave * (sp.s2 === "beam" ? 0.35 : 0.75), rampAt(sp.r, f * 0.85 + (1 - u) * 0.22), fade * (0.45 + f * 0.55));
+      if (f > 0.65) S.glow(mx + x, my + dy + wave * 0.4, sp.r[4], 0.4 * fade);
+    }
+  }
+  const tx = mx + len;
+  for (let i = 0; i < 6; i++) {
+    const a = -1.2 + i * 0.48 + Math.sin(t * 20 + i) * 0.25, d = 4 + ((t * 42 + i * 7) % 12);
+    S.put(tx + Math.cos(a) * d, my + Math.sin(a) * d, i % 2 === 0 ? 0xffffffff : sp.r[4], fade);
+    S.glow(tx + Math.cos(a) * d, my + Math.sin(a) * d, sp.r[4], fade * 0.5);
+  }
+}
+
+function drawSkill3FX(S, sp, t, layer) {
+  // Meteor / Crystal Rain — 3 diagonal falling bolts striking the ground ahead of the ant!
+  for (let i = 0; i < 3; i++) {
+    const p = ((t * 0.95 + i * 0.33) % 1);
+    const tx = 20 + i * 16; // impact spots in front of ant on y = 0
+    if (p < 0.58) {
+      const u = p / 0.58;
+      const sx = tx - 38 + u * 38;
+      const sy = -68 + u * 68;
+      if (layer === "back") { S.discGlow(sx, sy, 10, sp.r[3], 0.45); continue; }
+      // Streaking diagonal tail
+      S.line(sx - 14, sy - 24, sx, sy, sp.r[3], 0.75, 2);
+      S.line(sx - 8, sy - 14, sx, sy, sp.r[5], 0.95, 1);
+      S.ellipse(sx, sy, 3.6, 3.6, sp.r[4], sp.r[0], 0xffffffff, true);
+      S.glow(sx, sy, sp.r[4], 0.9);
+    } else if (layer === "front") {
+      const ip = (p - 0.58) / 0.42;
+      S.star(tx, -1, (1 - ip) * 14, 1.5, 0xffffffff, sp.r[4], 0.85);
+      for (let k = -2; k <= 2; k++) {
+        const dx = tx + k * (4 + ip * 11);
+        const dy = -Math.sin(ip * Math.PI) * (10 + Math.abs(k) * 3);
+        S.rect(dx, dy, 2, 2, k % 2 === 0 ? sp.r[4] : sp.r[5], 1 - ip);
+        S.glow(dx, dy, sp.r[3], (1 - ip) * 0.5);
+      }
+    }
+  }
+}
+
+function drawSkill4FX(S, sp, t, layer) {
+  // 3D Orbital Vortex / Storm swirling around the ant (back half behind ant, front half in front!)
+  if (layer === "back") S.discGlow(0, -14, 30, sp.r[3], 0.28);
+  const turns = 18;
+  for (let i = 0; i < turns; i++) {
+    const u = i / turns;
+    const ang = t * 4.6 + u * Math.PI * 5;
+    const isFront = Math.sin(ang) >= 0;
+    if ((layer === "front") !== isFront) continue;
+    const rx = 18 + u * 16;
+    const x = Math.cos(ang) * rx;
+    const y = -4 - u * 44 + Math.sin(ang) * 4;
+    const col = rampAt(sp.r, 0.35 + u * 0.6);
+    S.rect(Math.round(x), Math.round(y), u > 0.6 ? 2 : 3, 2, col, 0.75 + 0.25 * (isFront ? 1 : -0.3));
+    S.glow(x, y, sp.r[4], isFront ? 0.55 : 0.25);
+  }
+  if (layer === "front") {
+    for (let x = -22; x <= 22; x++) {
+      const f = 1 - Math.abs(x) / 22;
+      S.put(x, 0, sp.r[4], f * 0.65);
+      S.glow(x, 0, sp.r[3], f * 0.4);
+    }
+  }
+}
+
+function drawChargeFX(S, sp, t, layer) {
+  if (layer === "back") { S.discGlow(16, -10, 14, sp.r[3], 0.35); return; }
+  // Pointed energy cone drill wrapping the ant's front horn/jaws
+  const tipX = 28 + Math.sin(t * 28) * 2;
+  for (let x = 6; x <= tipX; x++) {
+    const u = (x - 6) / (tipX - 6);
+    const hw = (1 - u) * 9;
+    S.put(x, -10 - hw, rampAt(sp.r, 0.5 + u * 0.5), 0.9);
+    S.put(x, -10 + hw, rampAt(sp.r, 0.5 + u * 0.5), 0.9);
+    if ((x & 3) === 0) S.glow(x, -10, sp.r[4], 0.55);
+  }
+  S.star(tipX, -10, 8, 1.2, 0xffffffff, sp.r[4], 0.85);
+  drawDust(S, -10, 0, (t * 2.5) % 1, sp.r[3]);
+}
+
+function drawDashFX(S, sp, t, layer) {
+  if (layer === "back") {
+    // 2 horizontal speed-lines racing behind
+    for (let i = 0; i < 4; i++) {
+      const y = -4 - i * 5;
+      const lx = -18 - ((t * 90 + i * 17) % 34);
+      S.line(lx, y, lx - 14, y, i % 2 === 0 ? sp.r[4] : sp.r[5], 0.8);
+      S.glow(lx - 7, y, sp.r[4], 0.4);
+    }
+    drawDust(S, -12, 0, (t * 3) % 1, sp.r[4]);
+  }
+}
+
+function drawKoStars(S, t) {
+  for (let i = 0; i < 3; i++) {
+    const ang = t * 4.5 + (i * Math.PI * 2) / 3;
+    const x = 9 + Math.cos(ang) * 9;
+    const y = -20 + Math.sin(ang) * 3;
+    S.star(x, y, 2.5, 1, 0xffffffff, hex("#ffe066"), 0.55);
+  }
+}
+
+function drawSleepZ(S, t) {
+  for (let i = 0; i < 2; i++) {
+    const p = ((t * 0.55 + i * 0.5) % 1);
+    const zx = 15 + p * 8 + Math.sin(p * 6) * 2;
+    const zy = -18 - p * 18;
+    const c = hex("#c9e8ff");
+    const a = Math.sin(p * Math.PI);
+    // Crisp 4x4 pixel Z
+    S.line(zx, zy, zx + 3, zy, c, a);
+    S.line(zx + 3, zy, zx, zy + 3, c, a);
+    S.line(zx, zy + 3, zx + 3, zy + 3, c, a);
+  }
+}
+
+function drawEmoteHearts(S, sp, t) {
+  for (let i = 0; i < 2; i++) {
+    const p = ((t * 0.7 + i * 0.5) % 1);
+    const hx = 10 + (i === 0 ? -4 : 6) + Math.sin(p * 6 + i) * 2;
+    const hy = -22 - p * 16;
+    S.pixelHeart(Math.round(hx), Math.round(hy), hex("#ff6b9d"), hex("#ff6b9d"), Math.sin(p * Math.PI));
+  }
+}
+
+// ============================================================================
+// 5. STUDIO APP STATE, BACKGROUND & RENDER LOOP
+// ============================================================================
+const canvas = document.getElementById("stageCanvas");
+const ctx = canvas.getContext("2d");
+const imgData = ctx.createImageData(W * BLIT, H * BLIT);
+const S = new PixelSurface(W, H, OX, OY, CS);
+
+let spIdx = 0;
+let currentAct = "melee";
+let facingLeft = false;
+let paused = false;
+let slowMo = false;
+let bgMode = 0;
+let t = 0, lastTs = 0;
+let manualRotate = false;
+
+const BG_THEMES = [
+  { name: "Đêm",   sky: hex("#141118"), floor: hex("#261d17"), line: hex("#3b2c22") },
+  { name: "Rừng",  sky: hex("#121f17"), floor: hex("#1e2e1b"), line: hex("#314d29") },
+  { name: "Hang",  sky: hex("#1f1111"), floor: hex("#2b1814"), line: hex("#4a2920") },
+];
+function getBgPixel(x, y) {
+  const th = BG_THEMES[bgMode];
+  if (y === OY) return th.line;
+  if (y > OY) return ((x + y * 3) & 7) === 0 ? mixCol(th.floor, th.line, 0.35) : th.floor;
+  const grad = clamp(y / OY);
+  return mixCol(th.sky, th.floor, grad * grad * 0.45);
+}
+
+const ACT_LABELS = {
+  idle: "🫁 Đứng thở", walk: "🚶 Đi bộ 6 chân", run: "💨 Chạy nhanh", dash: "⚡ Lướt tốc độ", jump: "🦘 Nhảy bật",
+  melee: "⚔️ Melee", combo: "🔥 Combo 3 Đòn", charge: "🚀 Húc lao", guard: "🛡️ Khiên lưới", hurt: "💥 Trúng đòn", ko: "💫 Hạ gục",
+  skill1: "1️⃣ Trụ nguyên tố", skill2: "2️⃣ Tia / hơi thở", skill3: "3️⃣ Mưa rơi", skill4: "4️⃣ Bão xoáy",
+  sleep: "😴 Ngủ (Zzz)", emote: "💗 Vui vẻ"
+};
+
+let activeTribe = "all";
+let searchQuery = "";
+
+function updateUI() {
+  const sp = SPECIES[spIdx];
+  document.querySelectorAll(".sp-card").forEach(el => {
+    const active = Number(el.dataset.idx) === spIdx;
+    el.classList.toggle("active", active);
+    if (active) el.scrollIntoView({ block: "nearest" });
+  });
+  document.querySelectorAll(".tribe-chip").forEach(el => el.classList.toggle("active", el.dataset.tribe === activeTribe));
+  document.querySelectorAll(".act-btn[data-act]").forEach(el => el.classList.toggle("active", el.dataset.act === currentAct));
+  document.getElementById("hudSp").textContent = `#${String(spIdx + 1).padStart(3, "0")} ${sp.name}`;
+  document.getElementById("hudSp").style.color = sp.ramp[4];
+  const mName = MELEE_NAMES[sp.melee] || "Sword Slash";
+  document.getElementById("btnMelee").textContent = `⚔️ ${mName} (Space)`;
+  document.getElementById("hudAct").textContent = currentAct === "melee" ? `⚔️ ${mName}` : (ACT_LABELS[currentAct] || currentAct);
+  document.getElementById("btnFlip").textContent = `⇄ ${facingLeft ? "Trái" : "Phải"}`;
+  document.getElementById("rampBox").innerHTML =
+    `<b>Bảng màu #${spIdx + 1} (${sp.name}):</b><div style="display:flex;gap:3px;margin-top:4px;">` +
+    sp.ramp.map(c => `<div title="${c}" style="flex:1;height:12px;background:${c};border-radius:3px;border:1px solid rgba(255,255,255,0.2);"></div>`).join("") +
+    `</div>`;
+}
+
+function buildList() {
+  const tRow = document.getElementById("tribeRow");
+  if (!tRow.children.length) {
+    const allBtn = document.createElement("button");
+    allBtn.className = "tribe-chip active"; allBtn.dataset.tribe = "all"; allBtn.textContent = "Tất cả (100)";
+    allBtn.onclick = () => { activeTribe = "all"; buildList(); updateUI(); };
+    tRow.appendChild(allBtn);
+    TRIBES.forEach(tr => {
+      const b = document.createElement("button");
+      b.className = "tribe-chip"; b.dataset.tribe = tr.id; b.textContent = tr.label;
+      b.onclick = () => { activeTribe = tr.id; buildList(); updateUI(); };
+      tRow.appendChild(b);
+    });
+    const inp = document.getElementById("spSearch");
+    inp.addEventListener("input", (e) => { searchQuery = e.target.value.trim().toLowerCase(); buildList(); updateUI(); });
+  }
+  const list = document.getElementById("spList");
+  list.innerHTML = "";
+  let shown = 0;
+  SPECIES.forEach((sp, i) => {
+    if (activeTribe !== "all" && sp.tribe !== activeTribe) return;
+    if (searchQuery && !(sp.name.toLowerCase().includes(searchQuery) || sp.role.toLowerCase().includes(searchQuery) || String(i + 1).includes(searchQuery))) return;
+    shown++;
+    const d = document.createElement("div");
+    d.className = "sp-card" + (i === spIdx ? " active" : "");
+    d.dataset.idx = String(i);
+    d.innerHTML = `<div class="swatch" style="background:linear-gradient(135deg,${sp.ramp[4]},${sp.ramp[2]},${sp.ramp[0]});"></div>
+      <div style="min-width:0;"><div class="sp-name" style="color:${sp.ramp[4]};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#${String(i + 1).padStart(3, "0")} ${sp.name}</div><div class="sp-role">${sp.role}</div></div>`;
+    d.onclick = () => { spIdx = i; updateUI(); };
+    list.appendChild(d);
+  });
+  document.getElementById("spCount").textContent = `${shown}/${SPECIES.length}`;
+}
+
+document.querySelectorAll(".act-btn[data-act]").forEach(b => {
+  b.onclick = () => { currentAct = b.dataset.act; updateUI(); };
+});
+document.getElementById("btnFlip").onclick = () => { facingLeft = !facingLeft; updateUI(); };
+document.getElementById("btnPause").onclick = (e) => {
+  paused = !paused;
+  e.target.textContent = paused ? "▶ Phát" : "⏸ Dừng";
+  e.target.classList.toggle("active", !paused);
+};
+document.getElementById("btnSlow").onclick = (e) => {
+  slowMo = !slowMo;
+  e.target.textContent = `🐢 ${slowMo ? "0.35x" : "1.0x"}`;
+};
+document.getElementById("btnBg").onclick = (e) => {
+  bgMode = (bgMode + 1) % BG_THEMES.length;
+  e.target.textContent = `🌄 ${BG_THEMES[bgMode].name}`;
+};
+document.getElementById("btnRotate").onclick = () => { manualRotate = !manualRotate; fitViewport(); };
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === " ") { e.preventDefault(); currentAct = "melee"; updateUI(); }
+  else if (k === "c") { currentAct = "combo"; updateUI(); }
+  else if (k === "shift") { currentAct = "dash"; updateUI(); }
+  else if (k === "w" || k === "arrowup") { currentAct = "jump"; updateUI(); }
+  else if (k === "g") { currentAct = "guard"; updateUI(); }
+  else if (k === "h") { currentAct = "hurt"; updateUI(); }
+  else if (["1","2","3","4"].includes(k)) { currentAct = "skill" + k; updateUI(); }
+  else if (k === "a" || k === "arrowleft") { facingLeft = true; updateUI(); }
+  else if (k === "d" || k === "arrowright") { facingLeft = false; updateUI(); }
+  else if (k === "q") { spIdx = (spIdx - 1 + SPECIES.length) % SPECIES.length; updateUI(); }
+  else if (k === "e") { spIdx = (spIdx + 1) % SPECIES.length; updateUI(); }
+});
+
+function fitViewport() {
+  const app = document.getElementById("app");
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const rot = manualRotate || vh > vw * 1.05;
+  const scale = rot ? Math.min(vw / 720, vh / 1280) : Math.min(vw / 1280, vh / 720);
+  app.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})${rot ? " rotate(90deg)" : ""}`;
+}
+window.addEventListener("resize", fitViewport);
+
+function renderFrame() {
+  const sp = SPECIES[spIdx];
+  S.clear();
+  S.resetTransform();
+  S.flip = facingLeft;
+
+  const pose = { bob: Math.sin(t * 3.5) * 0.5, tilt: 0, jaw: 0, gait: 0, antW: 0, flash: false, squash: 1, upsideDown: false, sleepEye: false, showShadow: true };
+  let baseTx = 0, baseTy = 0, shakeX = 0, shakeY = 0;
+
+  // UNIQUE PER-TRIBE SPECIAL MOVEMENT ANIMATIONS!
+  if (currentAct === "idle") {
+    if (sp.tribe === "royal") { pose.bob = -4.2 + Math.sin(t * 4.2) * 1.4; pose.tilt = 0.08 + Math.sin(t * 2.1) * 0.06; }
+    else if (sp.tribe === "cyber") { pose.bob = -3.8 + Math.sin(t * 5.0) * 1.1; pose.tilt = 0.14; }
+    else if (sp.tribe === "shadow") { pose.bob = -0.8 + Math.sin(t * 2.8) * 1.0; pose.tilt = -0.05; }
+    else if (sp.tribe === "thunder") { pose.bob = Math.sin(t * 14) * 0.6; pose.antW = Math.sin(t * 22) * 1.4; }
+    else if (sp.tribe === "crystal") { pose.bob = -2.8 + Math.sin(t * 3.0) * 1.2; pose.tilt = Math.sin(t * 1.8) * 0.08; }
+    else if (sp.tribe === "acid") { pose.squash = 0.96 + Math.sin(t * 5.5) * 0.05; pose.bob = Math.sin(t * 5.5) * 0.7; }
+    else if (sp.tribe === "chaos") { pose.bob = -3.2 + Math.sin(t * 4.6) * 1.6; pose.tilt = Math.sin(t * 3.2) * 0.14; }
+  }
+
+  if (currentAct === "walk" || currentAct === "run" || currentAct === "dash") {
+    const isRun = currentAct === "run", isDash = currentAct === "dash";
+    const spd = isDash ? 28 : (isRun ? 20 : 12);
+    pose.gait = t * spd;
+    if (sp.tribe === "royal") {
+      pose.bob = -(isDash ? 7.2 : isRun ? 6.0 : 4.6) + Math.sin(t * (isRun ? 10 : 6)) * 1.6;
+      pose.tilt = isDash ? 0.35 : 0.16;
+      pose.gait = t * 5;
+    } else if (sp.tribe === "cyber") {
+      pose.bob = -(isDash ? 6.5 : isRun ? 5.2 : 3.8) + Math.sin(t * 12) * 0.9;
+      pose.tilt = isDash ? 0.42 : 0.24;
+      pose.squash = isDash ? 0.86 : 0.94;
+      pose.gait = t * 6;
+      if (isDash || isRun) baseTx = isDash ? 6 : 3;
+    } else if (sp.tribe === "shadow") {
+      pose.bob = 0.6 - Math.abs(Math.sin(t * spd)) * (isRun ? 1.2 : 0.7);
+      pose.tilt = isDash ? 0.52 : 0.32;
+      pose.squash = 0.86;
+      baseTx = isDash ? 6 : 2;
+    } else if (sp.tribe === "thunder") {
+      pose.bob = -Math.abs(Math.sin(t * spd * 1.25)) * (isRun ? 2.4 : 1.5);
+      pose.tilt = isDash ? 0.48 : 0.28;
+      baseTx = (Math.sin(t * 42) > 0.3 ? 2 : 0) + (isDash ? 5 : 0);
+    } else if (sp.tribe === "frost") {
+      pose.bob = -Math.sin(t * 6) * 0.7;
+      pose.tilt = 0.2 + Math.sin(t * 6) * 0.12;
+      pose.gait = t * (isRun ? 10 : 6);
+      baseTx = Math.sin(t * 6) * (isRun ? 3.5 : 2.0) + (isDash ? 5 : 0);
+    } else if (sp.tribe === "magma") {
+      pose.bob = -Math.abs(Math.sin(t * spd * 0.75)) * (isRun ? 2.8 : 1.8);
+      pose.squash = Math.abs(Math.sin(t * spd * 0.75)) < 0.25 ? 0.86 : 1.02;
+      pose.tilt = isDash ? 0.36 : 0.18;
+      if (isRun && Math.abs(Math.sin(t * spd * 0.75)) < 0.18) shakeY = 1;
+    } else if (sp.tribe === "acid") {
+      pose.bob = -Math.abs(Math.sin(t * spd * 0.9)) * (isRun ? 2.2 : 1.3);
+      pose.squash = 0.9 + Math.sin(t * spd * 1.8) * 0.11;
+      pose.tilt = Math.sin(t * spd * 0.9) * 0.18 + (isDash ? 0.3 : 0);
+    } else if (sp.tribe === "crystal") {
+      pose.bob = -(isDash ? 5.0 : 3.2) + Math.sin(t * 7) * 1.4;
+      pose.tilt = isDash ? 0.34 : 0.12 + Math.sin(t * 4) * 0.08;
+      pose.gait = t * 8;
+    } else if (sp.tribe === "chaos") {
+      pose.bob = -(isDash ? 6.0 : 3.8) + Math.sin(t * 11) * 2.2;
+      pose.tilt = Math.sin(t * 9) * 0.22 + (isDash ? 0.35 : 0);
+      baseTx = Math.sin(t * 14) * (isRun ? 3.5 : 1.5) + (isDash ? 5 : 0);
+    } else {
+      pose.bob = -Math.abs(Math.sin(t * spd * 1.1)) * (isDash ? 3.0 : isRun ? 2.4 : 1.4);
+      pose.tilt = isDash ? 0.45 : (isRun ? 0.25 : 0.08);
+      if (isDash) { pose.squash = 0.85; baseTx = 4; }
+    }
+  } else if (currentAct === "jump") {
+    const jc = (t * 1.15) % 1;
+    if (jc < 0.18) { pose.squash = 0.78; pose.bob = 1.8; }
+    else if (jc < 0.78) { const u = (jc - 0.18) / 0.6; baseTy = -Math.sin(u * Math.PI) * 26; pose.gait = t * 10; }
+    else { pose.squash = 0.82; pose.bob = 1.2; }
+  } else if (currentAct === "melee") {
+    const cyc = (t * 1.55) % 1;
+    if (cyc < 0.20) { pose.tilt = -0.7; pose.jaw = 1.4; baseTx = -3; }
+    else if (cyc < 0.42) { pose.tilt = 0.8; pose.jaw = -0.2; baseTx = 5; }
+    else { pose.tilt = lerp(0.8, 0, (cyc - 0.42) / 0.58); baseTx = lerp(5, 0, (cyc - 0.42) / 0.58); }
+  } else if (currentAct === "combo") {
+    const step = Math.floor((t * 1.35) % 3);
+    const cp = (t * 1.35) % 1;
+    pose.tilt = cp < 0.3 ? -0.6 : 0.75;
+    pose.jaw = cp < 0.3 ? 1.3 : 0.2;
+    baseTx = cp < 0.3 ? -2 : 4 + step * 1.5;
+  } else if (currentAct === "charge") {
+    pose.gait = t * 24; pose.tilt = 0.4; baseTx = 4; pose.jaw = 1.1;
+  } else if (currentAct === "guard") {
+    pose.bob = 1.5; pose.squash = 0.86; pose.jaw = 0.7;
+  } else if (currentAct === "hurt") {
+    const cyc = (t * 1.15) % 1;
+    if (cyc < 0.08) { pose.flash = true; pose.tilt = -1.2; baseTx = -5; shakeX = 2; shakeY = -1; }
+    else if (cyc < 0.24) { pose.tilt = -0.8 + Math.sin(t * 70) * 0.25; baseTx = -4; shakeX = Math.round(Math.sin(t * 85) * 2); }
+    else if (cyc < 0.6) { const r = 1 - (cyc - 0.24) / 0.36; pose.tilt = -0.5 * r; baseTx = -2 * r; }
+  } else if (currentAct === "ko") {
+    pose.upsideDown = true; pose.bob = 0; pose.gait = 0;
+  } else if (currentAct === "skill1") {
+    pose.bob = -1.5 + Math.sin(t * 14) * 0.8; pose.jaw = 1.0; pose.antW = 3;
+  } else if (currentAct === "skill2") {
+    pose.tilt = 0.35; pose.jaw = 1.5; baseTx = -1;
+  } else if (currentAct === "sleep") {
+    pose.sleepEye = true; pose.bob = 1.8 + Math.sin(t * 2) * 0.4; pose.squash = 0.84;
+  } else if (currentAct === "emote") {
+    pose.bob = -Math.abs(Math.sin(t * 7)) * 4;
+  }
+
+  // Afterimages for run & dash!
+  if (currentAct === "dash" || currentAct === "run") {
+    const count = currentAct === "dash" ? 2 : 1;
+    for (let g = count; g >= 1; g--) {
+      S.tx = baseTx - g * (currentAct === "dash" ? 9 : 6);
+      S.ty = baseTy;
+      S.alphaMul = currentAct === "dash" ? 0.35 - g * 0.1 : 0.24;
+      S.tint = sp.r[3];
+      drawAnt(S, sp, t - g * 0.08, Object.assign({}, pose, { showShadow: false }));
+    }
+    S.alphaMul = 1; S.tint = null;
+  }
+
+  S.tx = baseTx + shakeX;
+  S.ty = baseTy + shakeY;
+
+  // BACK LAYER
+  drawAmbient(S, sp, t);
+  if (currentAct === "walk" || currentAct === "run" || currentAct === "dash") {
+    if (sp.tribe === "cyber") {
+      for (let i = 0; i < 3; i++) fineLine(S, -18 - i * 4, -14 + i * 2, -26 - i * 5, -14 + i * 2, sp.r[4], 1);
+    } else if (sp.tribe === "magma") {
+      for (let i = 0; i < 3; i++) {
+        const p = (t * 2.5 + i * 0.33) % 1;
+        pxRaw(S, -8 - p * 18, -6 - Math.sin(p * Math.PI) * 10, i % 2 ? sp.r[4] : sp.r[5]);
+      }
+    } else if (sp.tribe === "frost") {
+      for (let i = 0; i < 3; i++) {
+        const p = (t * 2.2 + i * 0.33) % 1;
+        pxRaw(S, -10 - p * 16, -1 - i * 2, sp.r[4]);
+      }
+    } else if (sp.tribe === "thunder") {
+      if (Math.sin(t * 36) > 0) {
+        fineLine(S, -10, -2, -16, -6, sp.r[4], 1);
+        fineLine(S, -16, -6, -20, -2, sp.r[5], 1);
+      }
+    } else if (sp.tribe === "royal" || sp.tribe === "crystal" || sp.tribe === "chaos") {
+      for (let i = 0; i < 3; i++) {
+        const p = (t * 1.8 + i * 0.33) % 1;
+        pxRaw(S, -12 - p * 16, -10 - Math.sin(p * Math.PI) * 5, sp.r[5]);
+      }
+    }
+  }
+  if (currentAct === "run") drawDust(S, -10, 0, (t * 2.4) % 1, sp.r[3]);
+  else if (currentAct === "dash") drawDashFX(S, sp, t, "back");
+  else if (currentAct === "jump" && ((t * 1.15) % 1) > 0.78) drawDust(S, 0, 0, (((t * 1.15) % 1) - 0.78) / 0.22, sp.r[3]);
+  else if (currentAct === "melee") drawMeleeByType(S, sp, t, "back");
+  else if (currentAct === "combo") {
+    const step = Math.floor((t * 1.35) % 3);
+    const seq = [sp.melee, "double", "hammer"];
+    drawMeleeByType(S, sp, t, "back", seq[step], (t * 1.35) % 1);
+  }
+  else if (currentAct === "charge") drawChargeFX(S, sp, t, "back");
+  else if (currentAct === "guard") drawGuardFX(S, sp, t, "back");
+  else if (currentAct === "hurt") drawHurtFX(S, sp, t, "back");
+  else if (currentAct === "skill1") drawSkill1FX(S, sp, t, "back");
+  else if (currentAct === "skill2") drawSkill2FX(S, sp, t, "back");
+  else if (currentAct === "skill3") drawSkill3FX(S, sp, t, "back");
+  else if (currentAct === "skill4") drawSkill4FX(S, sp, t, "back");
+
+  // ANT BODY
+  drawAnt(S, sp, t, pose);
+
+  // FRONT LAYER
+  if (currentAct === "melee") drawMeleeByType(S, sp, t, "front");
+  else if (currentAct === "combo") {
+    const step = Math.floor((t * 1.35) % 3);
+    const seq = [sp.melee, "double", "hammer"];
+    drawMeleeByType(S, sp, t, "front", seq[step], (t * 1.35) % 1);
+  }
+  else if (currentAct === "charge") drawChargeFX(S, sp, t, "front");
+  else if (currentAct === "guard") drawGuardFX(S, sp, t, "front");
+  else if (currentAct === "hurt") drawHurtFX(S, sp, t, "front");
+  else if (currentAct === "ko") drawKoStars(S, t);
+  else if (currentAct === "skill1") drawSkill1FX(S, sp, t, "front");
+  else if (currentAct === "skill2") drawSkill2FX(S, sp, t, "front");
+  else if (currentAct === "skill3") drawSkill3FX(S, sp, t, "front");
+  else if (currentAct === "skill4") drawSkill4FX(S, sp, t, "front");
+  else if (currentAct === "sleep") drawSleepZ(S, t);
+  else if (currentAct === "emote") drawEmoteHearts(S, sp, t);
+
+  S.compositeTo(imgData, getBgPixel, BLIT);
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (!paused) t += dt * (slowMo ? 0.35 : 1.0);
+  renderFrame();
+  requestAnimationFrame(loop);
+}
+
+buildList();
+updateUI();
+fitViewport();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

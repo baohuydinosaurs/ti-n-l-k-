@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quái &amp; Boss PixelFX Studio — 14 Loài Độc Bản</title>
+  <style>
+    :root {
+      --bg: #0f0c0a;
+      --panel: #191410;
+      --panel-2: #221b15;
+      --border: #3a2d22;
+      --text: #f5ead6;
+      --muted: #b09b80;
+      --accent: #f5b642;
+      --danger: #ff5b5b;
+      --elite: #c084ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    #vp { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+    #app {
+      position: absolute; left: 50%; top: 50%;
+      width: 1280px; height: 720px; min-width: 1280px; min-height: 720px; flex-shrink: 0;
+      transform-origin: center center;
+      display: grid;
+      grid-template-columns: 250px 740px 250px;
+      grid-template-rows: 52px 590px 38px;
+      gap: 10px; padding: 10px;
+      background: var(--bg);
+    }
+    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    header {
+      grid-column: 1 / 4;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, #ff5b5b, #9e1948, #3d1222);
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .brand h1 { font-size: 14px; font-weight: 800; color: #ffe082; letter-spacing: 0.4px; white-space: nowrap; }
+    .brand .sub { font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .hdr-ctrls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mini-btn {
+      padding: 6px 9px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 11px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .mini-btn:hover { border-color: var(--accent); }
+    .mini-btn.active { background: #3b2d18; border-color: var(--accent); color: #ffe082; }
+    .mini-btn.phase2 { background: #3a1220; border-color: #ff5b5b; color: #ffb3b3; }
+
+    /* Left list */
+    .left { display: flex; flex-direction: column; padding: 8px; overflow: hidden; }
+    .tier-row { display: flex; gap: 4px; margin-bottom: 6px; flex-shrink: 0; }
+    .tier-btn {
+      flex: 1; padding: 4px 2px; border-radius: 6px; border: 1px solid var(--border);
+      background: #14100d; color: var(--muted); font-size: 10px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tier-btn.active { background: #3b2d18; border-color: var(--accent); color: #ffe082; }
+    .sp-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; }
+    .sp-list::-webkit-scrollbar { width: 4px; }
+    .sp-list::-webkit-scrollbar-thumb { background: #4a3a2a; border-radius: 4px; }
+    .sp-card {
+      display: flex; align-items: center; gap: 8px; padding: 6px 7px;
+      border-radius: 8px; border: 1px solid var(--border); background: #14100d;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .sp-card:hover { border-color: #6b533b; }
+    .sp-card.active { background: #2d2217; border-color: var(--accent); }
+    .swatch { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+    .sp-meta { min-width: 0; flex: 1; }
+    .sp-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-role { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tier-tag { font-size: 8px; padding: 1px 4px; border-radius: 4px; font-weight: 800; flex-shrink: 0; }
+    .tag-common { background: #1f2e1f; color: #86efac; }
+    .tag-elite { background: #2e1d3d; color: #d8b4fe; }
+    .tag-boss { background: #42141a; color: #fca5a5; }
+
+    /* Center stage */
+    .stage-wrap {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      background: #0d0a08;
+    }
+    #stageCanvas {
+      width: 740px; height: 555px;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      display: block;
+    }
+    .hud-top {
+      position: absolute; top: 8px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    }
+    .badge {
+      padding: 4px 9px; border-radius: 7px; background: rgba(16,12,9,0.82);
+      border: 1px solid var(--border); font-size: 11px; font-weight: 700;
+    }
+    .hud-bot {
+      position: absolute; bottom: 8px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+      font-size: 10px; color: var(--muted);
+    }
+
+    /* Right panel */
+    .right { display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow-y: auto; }
+    .sec-t { font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 800; margin-top: 2px; }
+    .act-grid { display: flex; flex-direction: column; gap: 4px; }
+    .act-btn {
+      width: 100%; text-align: left; padding: 7px 9px; border-radius: 7px;
+      border: 1px solid var(--border); background: #14100d; color: var(--text);
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .act-btn:hover { border-color: #6b533b; }
+    .act-btn.active { background: #3b2d18; border-color: var(--accent); color: #ffe082; }
+    .act-btn .k { font-size: 9px; color: var(--muted); padding: 1px 4px; border-radius: 4px; border: 1px solid var(--border); }
+    .info-card {
+      padding: 7px 8px; border-radius: 8px; background: #14100d; border: 1px solid var(--border);
+      font-size: 10px; line-height: 1.45; color: var(--muted);
+    }
+    .info-card b { color: var(--text); }
+
+    footer {
+      grid-column: 1 / 4;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; font-size: 10px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<div id="vp">
+  <div id="app">
+    <header class="box">
+      <div class="brand">
+        <div class="brand-icon">🦂</div>
+        <div>
+          <h1>QUÁI &amp; BOSS PIXELFX — 14 LOÀI ĐỘC BẢN</h1>
+          <div class="sub">Pixel HD 256×192 (blit nguyên 3× → 768×576 không mờ) • Viền 1px • Skill riêng từng con</div>
+        </div>
+      </div>
+      <div class="hdr-ctrls">
+        <button class="mini-btn" id="btnPhase">⚡ Phase 1</button>
+        <button class="mini-btn" id="btnSlow">🐢 1.0x</button>
+        <button class="mini-btn" id="btnBg">🌄 Đêm</button>
+        <button class="mini-btn" id="btnFlip">⇄ Trái</button>
+        <button class="mini-btn active" id="btnPause">⏸ Dừng</button>
+        <button class="mini-btn" id="btnRotate">↻ Xoay 90°</button>
+      </div>
+    </header>
+
+    <aside class="box left">
+      <div class="tier-row">
+        <button class="tier-btn active" data-tier="all">Tất cả (14)</button>
+        <button class="tier-btn" data-tier="common">Quái (6)</button>
+        <button class="tier-btn" data-tier="elite">Tinh anh (3)</button>
+        <button class="tier-btn" data-tier="boss">Boss (5)</button>
+      </div>
+      <div class="sp-list" id="spList"></div>
+    </aside>
+
+    <main class="box stage-wrap">
+      <canvas id="stageCanvas" width="768" height="576"></canvas>
+      <div class="hud-top">
+        <div class="badge" id="hudSp">#01 Bọ Cánh Cứng Rừng</div>
+        <div class="badge" id="hudAct">Đứng thở</div>
+      </div>
+      <div class="hud-bot">
+        <div id="hudDesc">6 Quái thường • 3 Tinh anh • 5 Đại Boss</div>
+        <div>256×192 HD • Blit 768×576 (3×)</div>
+      </div>
+    </main>
+
+    <aside class="box right">
+      <div class="sec-t">Hoạt ảnh cơ bản</div>
+      <div class="act-grid">
+        <button class="act-btn active" data-act="idle"><span>💤 Đứng thở / Chờ</span><span class="k">I</span></button>
+        <button class="act-btn" data-act="move"><span>🐾 Di chuyển / Bay / Trườn</span><span class="k">M</span></button>
+        <button class="act-btn" data-act="telegraph"><span>⚠️ Báo hiệu đòn (Telegraph)</span><span class="k">T</span></button>
+        <button class="act-btn" data-act="hurt"><span>💥 Trúng đòn</span><span class="k">H</span></button>
+        <button class="act-btn" data-act="ko"><span>☠️ Hạ gục / Nổ</span><span class="k">K</span></button>
+      </div>
+
+      <div class="sec-t">Skill độc bản của loài</div>
+      <div class="act-grid" id="skillBtns">
+        <button class="act-btn" data-act="attack"><span id="lblAtk">⚔️ Đòn đánh thường</span><span class="k">Space</span></button>
+        <button class="act-btn" data-act="skill1"><span id="lblS1">🔥 Kỹ năng 1</span><span class="k">1</span></button>
+        <button class="act-btn" data-act="skill2"><span id="lblS2">✨ Kỹ năng 2</span><span class="k">2</span></button>
+      </div>
+
+      <div class="info-card" id="rampBox"></div>
+      <div class="info-card" id="skillDesc"></div>
+    </aside>
+
+    <footer class="box">
+      <div>Phím tắt: Space Đánh • 1/2 Skill riêng • T Báo hiệu • P Phase 2 • Q/E Đổi loài • A/D Đổi hướng</div>
+      <div>Engine 2 lớp color + additive light • Tự xoay ngang trên màn hình dọc</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ============================================================================
+// 1. CORE DUAL-BUFFER PIXEL ENGINE (256×192 logical -> exact 3× blit 768×576)
+// ============================================================================
+const W = 256, H = 192, OX = 128, OY = 148, BLIT = 3;
+const BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5].map(v => (v + 0.5) / 16);
+
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const rgb = (r, g, b) => (255 << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
+const red = (c) => c & 255;
+const green = (c) => (c >>> 8) & 255;
+const blue = (c) => (c >>> 16) & 255;
+function hex(h) {
+  const s = h.replace("#", "");
+  const v = parseInt(s.length === 3 ? s.split("").map(c => c + c).join("") : s, 16);
+  return rgb((v >> 16) & 255, (v >> 8) & 255, v & 255);
+}
+function mixCol(a, b, t) {
+  t = clamp(t);
+  return rgb(lerp(red(a), red(b), t), lerp(green(a), green(b), t), lerp(blue(a), blue(b), t));
+}
+function rampAt(ramp, u) {
+  u = clamp(u);
+  const s = u * (ramp.length - 1);
+  const i = Math.min(ramp.length - 2, s | 0);
+  return mixCol(ramp[i], ramp[i + 1], s - i);
+}
+const hash2 = (x, y) => {
+  let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+};
+
+class PixelSurface {
+  constructor(w, h, ox, oy) {
+    this.w = w; this.h = h; this.ox = ox; this.oy = oy;
+    this.color = new Uint32Array(w * h);
+    this.light = new Uint32Array(w * h);
+    this.mask = new Uint8Array(w * h);
+    this.maskOn = false;
+    this.flip = false; this.tx = 0; this.ty = 0;
+    this.flash = false; this.flashCol = 0xffffffff;
+    this.alphaMul = 1; this.tint = null;
+  }
+  clear() { this.color.fill(0); this.light.fill(0); }
+  resetTransform() { this.flip = false; this.tx = 0; this.ty = 0; this.flash = false; this.alphaMul = 1; this.tint = null; this.maskOn = false; }
+  beginSprite() { this.mask.fill(0); this.maskOn = true; }
+  endSpriteOutline(col) {
+    this.maskOn = false;
+    if (this.tint || this.flash) return;
+    const w = this.w, h = this.h, m = this.mask;
+    for (let y = 1; y < h - 1; y++) {
+      const row = y * w;
+      for (let x = 1; x < w - 1; x++) {
+        const i = row + x;
+        if (m[i]) continue;
+        if (m[i - 1] || m[i + 1] || m[i - w] || m[i + w]) this.color[i] = col;
+      }
+    }
+  }
+  mx(x) { return Math.round((this.flip ? -x : x) + this.tx + this.ox); }
+  my(y) { return Math.round(y + this.ty + this.oy); }
+
+  putRaw(px, py, c, a = 1) {
+    px = Math.round(px); py = Math.round(py);
+    a *= this.alphaMul;
+    if (a <= 0 || px < 0 || py < 0 || px >= this.w || py >= this.h) return;
+    if (a < 1 && a <= BAYER[(py & 3) * 4 + (px & 3)]) return;
+    const i = py * this.w + px;
+    this.color[i] = this.flash ? this.flashCol : (this.tint || c);
+    if (this.maskOn) this.mask[i] = 1;
+  }
+  put(x, y, c, a = 1) { this.putRaw(this.mx(x), this.my(y), c, a); }
+  glowRaw(px, py, c, k = 0.5) {
+    px = Math.round(px); py = Math.round(py);
+    if (k <= 0.01 || px < 0 || py < 0 || px >= this.w || py >= this.h) return;
+    const i = py * this.w + px;
+    const old = this.light[i];
+    const nr = Math.min(255, (old & 255) + Math.round(red(c) * k));
+    const ng = Math.min(255, ((old >>> 8) & 255) + Math.round(green(c) * k));
+    const nb = Math.min(255, ((old >>> 16) & 255) + Math.round(blue(c) * k));
+    this.light[i] = (nb << 16) | (ng << 8) | nr;
+  }
+  glow(x, y, c, k = 0.5) { this.glowRaw(this.mx(x), this.my(y), c, k); }
+  discGlow(cx, cy, r, c, k = 0.45) {
+    const ox = this.mx(cx), oy = this.my(cy), rr = Math.ceil(r), r2 = r * r;
+    for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) {
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= r2) {
+        const f = 1 - Math.sqrt(d2) / r;
+        this.glowRaw(ox + dx, oy + dy, c, k * f * f);
+      }
+    }
+  }
+  rect(x, y, w, h, c, a = 1) {
+    const x0 = this.mx(x), x1 = this.mx(x + w), y0 = this.my(y), y1 = this.my(y + h);
+    const lx = Math.min(x0, x1), rx = Math.max(x0, x1), ty = Math.min(y0, y1), by = Math.max(y0, y1);
+    for (let py = ty; py < by; py++) for (let px = lx; px < rx; px++) this.putRaw(px, py, c, a);
+  }
+  line(x0, y0, x1, y1, c, thick = 1, a = 1) {
+    let px0 = this.mx(x0), py0 = this.my(y0), px1 = this.mx(x1), py1 = this.my(y1);
+    const dx = Math.abs(px1 - px0), dy = Math.abs(py1 - py0);
+    const sx = px0 < px1 ? 1 : -1, sy = py0 < py1 ? 1 : -1;
+    let err = dx - dy;
+    const t = Math.max(1, Math.round(thick)), off = Math.floor(t / 2);
+    while (true) {
+      if (t <= 1) this.putRaw(px0, py0, c, a);
+      else for (let j = -off; j < t - off; j++) for (let i = -off; i < t - off; i++) this.putRaw(px0 + i, py0 + j, c, a);
+      if (px0 === px1 && py0 === py1) break;
+      const e2 = err * 2;
+      if (e2 > -dy) { err -= dy; px0 += sx; }
+      if (e2 < dx) { err += dx; py0 += sy; }
+    }
+  }
+  ellipse(cx, cy, rx, ry, ang, fill, shadow, hi, specCol = 0, a = 1, stripes = 0, stripeCol = 0) {
+    const ox = this.mx(cx), oy = this.my(cy);
+    const ca = Math.cos(this.flip ? -ang : ang), sa = Math.sin(this.flip ? -ang : ang);
+    const maxR = Math.ceil(Math.max(rx, ry)) + 1;
+    const fx = this.flip ? -1 : 1;
+    for (let dy = -maxR; dy <= maxR; dy++) for (let dx = -maxR; dx <= maxR; dx++) {
+      const lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca;
+      const nx = lx / rx, ny = ly / ry;
+      if (nx * nx + ny * ny <= 1.0) {
+        let c = fill;
+        if (ny < -0.32 && nx * fx < 0.42) c = hi;
+        else if (ny > 0.36 || nx * fx > 0.55) c = shadow;
+        if (stripes > 0) {
+          const u = (nx + 1) * 0.5 * stripes, f = u - Math.floor(u);
+          if (u > 0.6 && u < stripes - 0.3 && f < 0.16) c = stripeCol;
+        }
+        if (specCol && nx * fx > -0.45 && nx * fx < 0.18 && ny > -0.72 && ny < -0.42) c = specCol;
+        this.putRaw(ox + dx, oy + dy, c, a);
+      }
+    }
+  }
+  disc(cx, cy, r, c, a = 1) { this.ellipse(cx, cy, r, r, 0, c, c, c, 0, a); }
+  star(cx, cy, len, thick, coreCol, rimCol, glowK = 0.65) {
+    const ox = this.mx(cx), oy = this.my(cy), L = Math.round(len);
+    for (let d = -L; d <= L; d++) {
+      const f = 1 - Math.abs(d) / (L + 0.5), t = Math.max(0, Math.floor(f * thick));
+      const c = Math.abs(d) < L * 0.42 ? coreCol : rimCol;
+      for (let o = -t; o <= t; o++) {
+        this.putRaw(ox + d, oy + o, c, f + 0.25);
+        this.putRaw(ox + o, oy + d, c, f + 0.25);
+      }
+    }
+    this.discGlow(cx, cy, len * 0.9, rimCol, glowK);
+  }
+  crescent(cx, cy, r, wMax, a0, a1, ramp, alpha = 1, glowK = 0.45, ySquash = 0.8) {
+    const ox = this.mx(cx), oy = this.my(cy), fx = this.flip ? -1 : 1;
+    const steps = Math.max(40, Math.round(Math.abs(a1 - a0) * r * 2.2));
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps, a = lerp(a0, a1, u);
+      const thick = Math.sin(Math.pow(u, 0.72) * Math.PI) * wMax;
+      if (thick < 0.5) continue;
+      const cos = fx * Math.cos(a), sin = Math.sin(a);
+      for (let dr = -thick; dr <= thick * 0.62; dr += 0.65) {
+        const px = Math.round(ox + cos * (r + dr)), py = Math.round(oy + sin * (r + dr) * ySquash);
+        const heat = clamp((dr + thick) / (thick * 1.62) * 0.6 + u * 0.48);
+        const col = rampAt(ramp, heat);
+        this.putRaw(px, py, col, alpha * (0.45 + 0.55 * Math.sin(u * Math.PI)));
+        if (heat > 0.65) this.glowRaw(px, py, col, glowK * alpha * (heat - 0.5));
+      }
+    }
+  }
+  shadow(rx, ry = 5) {
+    const ox = this.mx(0), oy = this.my(1);
+    for (let dy = -ry; dy <= ry; dy++) for (let dx = -rx; dx <= rx; dx++) {
+      const d = (dx / rx) ** 2 + (dy / ry) ** 2;
+      if (d <= 1) this.putRaw(ox + dx, oy + dy, 0xff090706, (1 - d) * 0.72);
+    }
+  }
+  compositeTo(imgData, bgFn, scale = 3) {
+    const dst = new Uint32Array(imgData.data.buffer);
+    const C = this.color, L = this.light, w = this.w, h = this.h, dw = w * scale;
+    for (let y = 0; y < h; y++) {
+      const srow = y * w, db = y * scale * dw;
+      for (let x = 0; x < w; x++) {
+        const i = srow + x, c = C[i], l = L[i];
+        let r, g, b;
+        if (c !== 0) { r = c & 255; g = (c >>> 8) & 255; b = (c >>> 16) & 255; }
+        else { const bg = bgFn(x, y); r = bg & 255; g = (bg >>> 8) & 255; b = (bg >>> 16) & 255; }
+        if (l !== 0) {
+          r = Math.min(255, r + (l & 255));
+          g = Math.min(255, g + ((l >>> 8) & 255));
+          b = Math.min(255, b + ((l >>> 16) & 255));
+        }
+        const abgr = (255 << 24) | (b << 16) | (g << 8) | r;
+        const ox = x * scale;
+        for (let sy = 0; sy < scale; sy++) {
+          const dr = db + sy * dw + ox;
+          for (let sx = 0; sx < scale; sx++) dst[dr + sx] = abgr;
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 2. 14 MONSTERS & BOSSES ROSTER (6 Common + 3 Elite + 5 Boss)
+// ============================================================================
+const CREATURES = [
+  // 6 COMMON (Màu sinh học thật ngoài đời)
+  { id:"beetle", name:"Bọ Cánh Cứng Đen", tier:"common", role:"Màu thật • Vỏ đen bóng nâu cánh gián",
+    ramp:["#080707","#171412","#2e2520","#4d3c32","#7a6150","#c9b3a3"], eye:"#120c08",
+    atk:"Húc sừng", s1:"Đập mai địa chấn", s2:"Phòng thủ giáp cứng", desc:"Vỏ bọ cánh cứng đen bóng ngả nâu sẫm ngoài đời, không pha xanh." },
+  { id:"spider", name:"Nhện Độc Hang Tối", tier:"common", role:"Màu thật • Đen bóng đốm đỏ",
+    ramp:["#0a090b","#1c181a","#2e2829","#4a403f","#b83228","#e6cfc5"], eye:"#d93829",
+    atk:"Cắn nọc độc", s1:"Bắn tơ trói chân", s2:"Phun độc", desc:"Màu nhện góa phụ đen ngoài đời: thân đen nhám, vết đồng hồ cát đỏ sẫm." },
+  { id:"larva", name:"Ấu Trùng Bọ Hung", tier:"common", role:"Màu thật • Kem nâu đất",
+    ramp:["#241911","#4f3926","#826243","#b89568","#dec498","#f5ead2"], eye:"#261910",
+    atk:"Húc đầu", s1:"Phun dịch chua", s2:"Cuộn tròn bật nảy", desc:"Màu ấu trùng tự nhiên: thân kem vàng đất, đầu nâu đỏ sẫm." },
+  { id:"wasp", name:"Ong Bắp Cày Đất", tier:"common", role:"Màu thật • Đen sọc vàng hổ phách",
+    ramp:["#140f08","#2e210e","#634514","#b8811d","#e6b437","#f7e4a1"], eye:"#26170a",
+    atk:"Lao chích chéo", s1:"Phóng kim nọc", s2:"Quạt cánh dọa", desc:"Màu ong vò vẽ / ong bắp cày thật: sọc đen xen vàng hổ phách đậm." },
+  { id:"scorpion", name:"Bọ Cạp Cát", tier:"common", role:"Màu thật • Vàng cát sa mạc",
+    ramp:["#1f160d","#47321d","#785732","#ad824c","#d6b27c","#f2e2c2"], eye:"#291b0f",
+    atk:"Kẹp càng kép", s1:"Quật đuôi nọc", s2:"Tung bụi cát", desc:"Màu bọ cạp sa mạc thật: thân vàng cát nhạt, khớp càng nâu đậm." },
+  { id:"mantis", name:"Bọ Ngựa Xanh", tier:"common", role:"Màu thật • Xanh lá cây tươi",
+    ramp:["#0d1f0e","#1d421e","#326e2e","#559e46","#86c96c","#d7f0c2"], eye:"#6e5a2b",
+    atk:"Song liềm chém", s1:"Lao bắt mồi", s2:"Thủ thế rình", desc:"Màu bọ ngựa xanh tự nhiên: thân xanh lá non pha ô-liu, mắt nâu hổ phách." },
+
+  // 3 ELITE MINI-BOSSES (Màu thật loài lớn)
+  { id:"rhino_mech", name:"Bọ Hung Sừng Nhám", tier:"elite", role:"Màu thật • Nâu hạt dẻ bóng",
+    ramp:["#120b07","#2b190f","#4d2c19","#754526","#a6693d","#dec09e"], eye:"#1f140c",
+    atk:"Húc sừng dài", s1:"Giậm đất nặng", s2:"Gồng giáp lưng", desc:"Màu bọ hung Nhật Bản (Kabutomushi): vỏ nâu hạt dẻ đậm bóng mượt." },
+  { id:"spore_mother", name:"Bọ Rệp Rêu Vỏ Cây", tier:"elite", role:"Màu thật • Nâu vỏ cây & nấm kem",
+    ramp:["#17130e","#332a20","#574936","#7d7556","#adb38a","#e6e8d5"], eye:"#362b1c",
+    atk:"Quật thân nặng", s1:"Rải bụi phấn", s2:"Thả trứng", desc:"Màu bọ vỏ cây phủ địa y tự nhiên: lưng nâu rêu xen đốm kem nhạt." },
+  { id:"moth", name:"Bướm Đêm Nâu Đất", tier:"elite", role:"Màu thật • Nâu cánh gián & mắt vàng",
+    ramp:["#17100b","#362418","#5e3c24","#8c5f3b","#c49558","#edd9b4"], eye:"#3b2412",
+    atk:"Vỗ cánh mạnh", s1:"Rải vảy phấn", s2:"Lướt nhanh", desc:"Màu ngài/bướm đêm Atlas ngoài đời: cánh nâu đỏ đất kèm đốm mắt vàng nhạt." },
+
+  // 5 BOSSES (Màu thật côn trùng khổng lồ ngoài tự nhiên)
+  { id:"boss_scorpion", name:"Bọ Cạp Đế Vương", tier:"boss", role:"Đại Boss • Đen nâu càng đỏ",
+    ramp:["#0f0908","#261511","#472219","#7a3522","#b85732","#e6b08a"], eye:"#1f0e0a",
+    atk:"Song càng kẹp mạnh", s1:"Đuôi quật đất", s2:"Bão bụi đất", desc:"Màu bọ cạp hoàng đế thật: thân đen nâu bóng, mũi càng nâu đỏ sẫm." },
+  { id:"boss_spider", name:"Nhện Sói Lông Xám", tier:"boss", role:"Đại Boss • Xám đá & lông bạc",
+    ramp:["#121210","#292824","#4a4840","#736f61","#a8a28f","#e3dfd3"], eye:"#29241c",
+    atk:"Nanh cắn xé", s1:"Lưới tơ rải", s2:"Lao vồ mồi", desc:"Màu nhện sói khổng lồ ngoài đời: lông xám đá xen sọc nâu be nhạt." },
+  { id:"boss_titan", name:"Bọ Cánh Cứng Hercules", tier:"boss", role:"Đại Boss • Đen mun & mai ô-liu vàng",
+    ramp:["#12110c","#262417","#4d4726","#8a7d3f","#bfb061","#ebe3b7"], eye:"#1c180c",
+    atk:"Sừng kẹp khổng lồ", s1:"Húc đẩy cực mạnh", s2:"Giậm chấn động", desc:"Màu bọ Hercules thật: đầu sừng đen bóng, cánh cứng vàng ô-liu pha nâu." },
+  { id:"boss_thunder", name:"Bọ Ngựa Cành Khô", tier:"boss", role:"Đại Boss • Nâu gỗ & vàng rơm",
+    ramp:["#171109","#332514","#5c4324","#8f6c3b","#c49c5e","#ede0c0"], eye:"#4a3519",
+    atk:"Song liềm sắc", s1:"Chém lướt nhanh", s2:"Quật liên hoàn", desc:"Màu bọ ngựa lá/cành khô thật: thân nâu gỗ vàng rơm ngụy trang tự nhiên." },
+  { id:"boss_centipede", name:"Rết Đỏ Khổng Lồ", tier:"boss", role:"Đại Boss • Rết Việt Nam nâu đỏ",
+    ramp:["#140907","#33130d","#632014","#9e351e","#d46935","#f2bd8f"], eye:"#1f0c07",
+    atk:"Quấn siết", s1:"Phun nọc đỏ", s2:"Đánh quét thân", desc:"Màu rết đầu đỏ Việt Nam (Scolopendra) thật: giáp lưng nâu đỏ đậm, chân cam đất." },
+].map(c => ({ ...c, r: c.ramp.map(hex) }));
+
+const BG_THEMES = [
+  { name:"Đêm", sky0:hex("#0b0812"), sky1:hex("#1d1624"), line:hex("#3b2d22"), floor:hex("#211811") },
+  { name:"Hang", sky0:hex("#0a0e12"), sky1:hex("#19232c"), line:hex("#354854"), floor:hex("#1a2229") },
+  { name:"Lửa", sky0:hex("#1a0705"), sky1:hex("#38110a"), line:hex("#6b2615"), floor:hex("#290e09") },
+  { name:"Băng", sky0:hex("#071320"), sky1:hex("#122e47"), line:hex("#4d8bb8"), floor:hex("#162c3d") },
+];
+
+// ============================================================================
+// 3. STATE & HELPERS
+// ============================================================================
+const canvas = document.getElementById("stageCanvas");
+const ctx = canvas.getContext("2d");
+const imgData = ctx.createImageData(W * BLIT, H * BLIT);
+const S = new PixelSurface(W, H, OX, OY);
+
+let spIdx = 0, currentAct = "idle", tierFilter = "all";
+let facingLeft = false, paused = false, slowMo = false, phase2 = false, bgMode = 0, manualRotate = false;
+let t = 0, lastTs = 0;
+
+function drawLeg(S, x0, y0, kx, ky, x1, y1, dark, col, hi) {
+  S.line(x0, y0, kx, ky, col, 2.2);
+  S.line(x0, y0 - 0.5, kx, ky - 0.5, hi, 1);
+  S.line(kx, ky, x1, y1, dark, 2);
+  S.line(kx, ky, x1, y1, col, 1);
+  S.put(kx, ky - 1, hi);
+}
+
+// ============================================================================
+// Shared 4-phase combat & gait pose engine (locked 1:1 with drawCreatureFX!)
+function getCreaturePose(sp, t, act) {
+  const id = sp.id;
+  const isBoss = sp.tier === "boss", isElite = sp.tier === "elite";
+  const isAtk = act === "attack" || act === "skill1" || act === "skill2";
+  const spd = act === "attack" ? 1.45 : (act === "skill1" ? 1.25 : 1.15);
+  const cyc = (t * spd) % 1;
+  const mv = act === "move" ? t * (isBoss ? 10.5 : (id === "spider" || id === "mantis" ? 15 : 13)) : t * 2.5;
+
+  let tx = 0, ty = act === "ko" ? 3 : 0;
+  let bob = Math.sin(t * 3.0) * 1.0;
+  let breathe = Math.sin(t * 3.0) * 0.04;
+  let phase = "idle"; // windup | strike | impact | recover | idle | move | hurt | ko
+  let u = 0, fxAlpha = 0, chargeAmt = 0;
+
+  if (act === "idle") {
+    bob = Math.sin(t * 2.8) * (id === "wasp" || id === "moth" ? 2.4 : 0.9);
+    if (id === "wasp" || id === "moth") tx = Math.sin(t * 1.6) * 2.2;
+  } else if (act === "move") {
+    phase = "move";
+    if (id === "wasp") {
+      tx = Math.sin(mv * 0.45) * 4.5;
+      ty = -4 + Math.sin(mv * 0.9) * 3.2;
+      bob = 0;
+    } else if (id === "moth") {
+      tx = Math.sin(mv * 0.4) * 5.0;
+      ty = -5 + Math.sin(mv * 0.7) * 4.0;
+      bob = 0;
+    } else if (id === "larva") {
+      // Caterpillar inchworm wave!
+      tx = Math.sin(mv * 0.5) * 3.5;
+      bob = -Math.abs(Math.sin(mv * 0.85)) * 2.6;
+      breathe = Math.sin(mv * 1.7) * 0.08;
+    } else if (id === "spider" || id === "boss_spider") {
+      // Snappy predatory scuttle!
+      tx = Math.sin(mv * 0.6) * 3.0;
+      bob = -Math.abs(Math.sin(mv)) * (isBoss ? 2.8 : 2.1);
+    } else if (id === "boss_centipede") {
+      tx = Math.sin(mv * 0.5) * 3.2;
+      bob = -Math.abs(Math.sin(mv * 1.2)) * 1.5;
+    } else {
+      tx = Math.sin(mv * 0.5) * (isBoss ? 2.8 : 2.0);
+      bob = -Math.abs(Math.sin(mv)) * (isBoss ? 3.0 : 2.2);
+    }
+  } else if (act === "telegraph") {
+    phase = "windup";
+    const pulse = 0.5 + Math.sin(t * 14) * 0.5;
+    tx = -(isBoss ? 6 : 4) * (0.6 + pulse * 0.4);
+    ty = isBoss ? 2.0 : 1.2;
+    chargeAmt = pulse;
+    bob = Math.sin(t * 18) * 0.6;
+  } else if (act === "hurt") {
+    phase = "hurt";
+    const hc = (t * 1.25) % 1;
+    if (hc < 0.14) { tx = -8; ty = -2.2; }
+    else if (hc < 0.36) { tx = -4.5 + Math.sin(t * 95) * 2.2; ty = -0.5; }
+    else { tx = -4.5 * (1 - (hc - 0.36) / 0.64); }
+    bob = 0;
+  } else if (act === "ko") {
+    phase = "ko";
+    bob = 0;
+  } else if (isAtk) {
+    const reach = isBoss ? 12 : isElite ? 9 : 7;
+    if (cyc < 0.22) {
+      phase = "windup";
+      u = cyc / 0.22;
+      const ease = u * u;
+      tx = -ease * (reach * 0.7);
+      ty = ease * (isBoss ? 2.5 : 1.6);
+      chargeAmt = u;
+      fxAlpha = 0;
+    } else if (cyc < 0.36) {
+      phase = "strike";
+      u = (cyc - 0.22) / 0.14;
+      const snap = 1 - Math.pow(1 - u, 3);
+      tx = lerp(-reach * 0.7, reach, snap);
+      ty = lerp(isBoss ? 2.5 : 1.6, -1.6, snap);
+      fxAlpha = Math.min(1, u * 1.8);
+    } else if (cyc < 0.52) {
+      phase = "impact";
+      u = (cyc - 0.36) / 0.16;
+      tx = reach + Math.round(Math.sin(t * 95) * (isBoss ? 1.8 : 1.0));
+      ty = -0.4 * (1 - u);
+      fxAlpha = 1.0;
+    } else {
+      phase = "recover";
+      u = (cyc - 0.52) / 0.48;
+      const e = 1 - Math.pow(1 - u, 2.5);
+      tx = lerp(reach, 0, e);
+      ty = 0;
+      fxAlpha = Math.max(0, 1 - Math.pow(u, 1.35));
+    }
+
+    // Per-creature athletic overrides (EVERY dynamic skill has distinct body motion!)
+    if ((id === "beetle" || id === "rhino_mech" || id === "boss_titan") && (act === "skill1" || act === "skill2")) {
+      if (id === "boss_titan" && act === "skill1") {
+        // Heavy armored ramming rush!
+        if (cyc < 0.20) { tx = -lerp(0, 10, cyc / 0.20); ty = 2.5; }
+        else if (cyc < 0.52) { tx = lerp(-10, 20, clamp((cyc - 0.20) / 0.18, 0, 1)); ty = 1.2 + Math.sin(t * 40) * 0.8; }
+        else { tx = lerp(20, 0, (cyc - 0.52) / 0.48); ty = 0; }
+      } else if (act === "skill2" && id !== "boss_titan") {
+        // Shield brace crouch + steady pulse!
+        if (cyc < 0.20) { tx = -lerp(0, 5, cyc / 0.20); ty = 2.0; }
+        else if (cyc < 0.75) { tx = -4 + Math.sin(t * 24) * 1.2; ty = 2.2 + Math.sin(t * 16) * 0.8; }
+        else { tx = lerp(-4, 0, (cyc - 0.75) / 0.25); ty = lerp(2.2, 0, (cyc - 0.75) / 0.25); }
+      } else {
+        // Leap & slam shockwave!
+        if (cyc < 0.26) ty = -Math.sin((cyc / 0.26) * Math.PI * 0.5) * (isBoss ? 15 : 11);
+        else if (cyc < 0.38) ty = lerp(isBoss ? -15 : -11, 3.2, (cyc - 0.26) / 0.12);
+        else ty = lerp(3.2, 0, (cyc - 0.38) / 0.62);
+      }
+    } else if ((id === "spider" || id === "boss_spider") && act === "skill1") {
+      // Recoil hop backward while shooting radial web!
+      if (cyc < 0.22) { tx = lerp(0, 6, cyc / 0.22); ty = -2 * (cyc / 0.22); }
+      else if (cyc < 0.42) { const p = (cyc - 0.22) / 0.20; tx = lerp(6, -12, p); ty = -Math.sin(p * Math.PI) * 6; }
+      else { tx = lerp(-12, 0, (cyc - 0.42) / 0.58); ty = 0; }
+    } else if (id === "spider" && act === "skill2") {
+      // Rear-up venom spit pump!
+      if (cyc < 0.24) { tx = -5 * (cyc / 0.24); ty = -4 * (cyc / 0.24); }
+      else if (cyc < 0.48) { const p = (cyc - 0.24) / 0.24; tx = lerp(-5, 10, Math.sin(p * Math.PI)); ty = lerp(-4, 1.5, p); }
+      else { tx = lerp(0, 0, 1); ty = lerp(1.5, 0, (cyc - 0.48) / 0.52); }
+    } else if (id === "boss_spider" && act === "skill2") {
+      // High predator pounce arc!
+      if (cyc < 0.52) {
+        const p = cyc / 0.52;
+        tx = lerp(-6, 17, p);
+        ty = -Math.sin(p * Math.PI) * 23;
+      } else {
+        tx = lerp(17, 0, (cyc - 0.52) / 0.48);
+        ty = 0;
+      }
+    } else if (id === "larva" && act === "skill1") {
+      // Squash back then whip head up & forward spitting acid!
+      if (cyc < 0.22) { tx = -5 * (cyc / 0.22); ty = 2.8 * (cyc / 0.22); }
+      else if (cyc < 0.44) { const p = (cyc - 0.22) / 0.22; tx = lerp(-5, 9, p); ty = -Math.sin(p * Math.PI) * 5; }
+      else { tx = lerp(9, 0, (cyc - 0.44) / 0.56); ty = 0; }
+    } else if (id === "larva" && act === "skill2") {
+      // Bouncing belly-roll hop!
+      ty = -Math.abs(Math.sin(cyc * Math.PI * 2.5)) * 13;
+      tx = Math.sin(cyc * Math.PI * 2) * 10;
+    } else if (id === "wasp" && act === "attack") {
+      // Sharp diagonal dive-sting swoop!
+      if (cyc < 0.22) { tx = -6 * (cyc / 0.22); ty = -11 * (cyc / 0.22); }
+      else if (cyc < 0.46) { const p = (cyc - 0.22) / 0.24; tx = lerp(-6, 16, p); ty = lerp(-11, 8, p); }
+      else { const p = (cyc - 0.46) / 0.54; tx = lerp(16, 0, p); ty = lerp(8, 0, p); }
+    } else if (id === "wasp" && (act === "skill1" || act === "skill2")) {
+      // Agile hovering bob & recoil!
+      tx = act === "skill1" ? Math.sin(cyc * Math.PI * 3) * -4 : Math.sin(t * 14) * 3;
+      ty = -6 + Math.sin(t * 22) * 2.8;
+    } else if ((id === "scorpion" || id === "boss_scorpion") && act === "skill1") {
+      // Low crouch -> explosive whip-slam lunge!
+      const rng = isBoss ? 15 : 10;
+      if (cyc < 0.22) { tx = -lerp(0, rng * 0.6, cyc / 0.22); ty = 3; }
+      else if (cyc < 0.40) { const p = (cyc - 0.22) / 0.18; tx = lerp(-rng * 0.6, rng, p); ty = lerp(3, -3, Math.sin(p * Math.PI)); }
+      else { tx = lerp(rng, 0, (cyc - 0.40) / 0.60); ty = 0; }
+    } else if ((id === "scorpion" || id === "boss_scorpion") && act === "skill2") {
+      // Vibrating stance leaning into sand tornado!
+      tx = 4 + Math.sin(t * 32) * 1.4;
+      ty = 1.5 + Math.cos(t * 26) * 0.9;
+    } else if (id === "mantis" && act === "skill1") {
+      // Razor blink-lunge dash!
+      if (cyc < 0.20) tx = -lerp(0, 8, cyc / 0.20);
+      else if (cyc < 0.44) tx = lerp(-8, 22, Math.pow((cyc - 0.20) / 0.24, 0.55));
+      else tx = lerp(22, 0, (cyc - 0.44) / 0.56);
+      ty = 0;
+    } else if (id === "mantis" && act === "skill2") {
+      // Rhythmic swaying predator focus weave!
+      tx = Math.sin(cyc * Math.PI * 2) * 7;
+      ty = -Math.abs(Math.sin(cyc * Math.PI * 2)) * 2.2;
+    } else if (id === "spore_mother" && (act === "skill1" || act === "skill2")) {
+      // Rhythmic pumping hop releasing spores!
+      ty = -Math.abs(Math.sin(cyc * Math.PI * 3)) * 5.0;
+      tx = Math.sin(cyc * Math.PI * 2) * 3.5;
+    } else if (id === "moth" && act === "skill1") {
+      // Fluttering lift-off scattering golden scales!
+      ty = -6 - Math.sin(cyc * Math.PI * 2) * 5;
+      tx = Math.cos(cyc * Math.PI * 2) * 5;
+    } else if (id === "moth" && act === "skill2") {
+      // Wide figure-8 mirage glide!
+      tx = Math.sin(cyc * Math.PI * 2) * 18;
+      ty = -6 - Math.cos(cyc * Math.PI * 2) * 5;
+    } else if (id === "boss_thunder" && act === "skill1") {
+      // Ultra-fast blink cut dash!
+      if (cyc < 0.18) tx = -lerp(0, 10, cyc / 0.18);
+      else if (cyc < 0.42) tx = lerp(-10, 26, Math.pow((cyc - 0.18) / 0.24, 0.45));
+      else tx = lerp(26, 0, (cyc - 0.42) / 0.58);
+      ty = -Math.sin(clamp((cyc - 0.18) / 0.24, 0, 1) * Math.PI) * 3;
+    } else if (id === "boss_thunder" && act === "skill2") {
+      // Hovering blade cyclone!
+      ty = -10 + Math.sin(t * 22) * 3.0;
+      tx = Math.sin(t * 12) * 8;
+    } else if (id === "boss_centipede" && act === "skill1") {
+      // Cobra rear-up before venom spit!
+      if (cyc < 0.25) { ty = -Math.sin((cyc / 0.25) * Math.PI * 0.5) * 9; tx = -4 * (cyc / 0.25); }
+      else { ty = lerp(-9, 0, (cyc - 0.25) / 0.75); tx = lerp(-4, 6, Math.sin(clamp((cyc - 0.25) / 0.3, 0, 1) * Math.PI)); }
+    } else if (id === "boss_centipede" && act === "skill2") {
+      // Low surging burrow lunge!
+      if (cyc < 0.20) { tx = -8 * (cyc / 0.20); ty = 2.5; }
+      else if (cyc < 0.55) { tx = lerp(-8, 16, (cyc - 0.20) / 0.35); ty = 2.0 + Math.sin(t * 36) * 1.4; }
+      else { tx = lerp(16, 0, (cyc - 0.55) / 0.45); ty = 0; }
+    }
+  }
+
+  return { tx, ty, bob, breathe, mv, cyc, phase, u, fxAlpha, chargeAmt, isAtk };
+}
+
+// Per-creature exact weapon muzzle anchor (relative to pose origin, strictly OUTSIDE body!)
+function getWeaponAnchor(id) {
+  switch (id) {
+    case "beetle":         return { x: 24, y: -12 };
+    case "spider":         return { x: 26, y: -14 };
+    case "larva":          return { x: 20, y: -10 };
+    case "wasp":           return { x: 26, y: -22 };
+    case "scorpion":       return { x: 30, y: -14 };
+    case "mantis":         return { x: 30, y: -18 };
+    case "rhino_mech":     return { x: 34, y: -18 };
+    case "spore_mother":   return { x: 26, y: -14 };
+    case "moth":           return { x: 22, y: -26 };
+    case "boss_scorpion":  return { x: 42, y: -18 };
+    case "boss_spider":    return { x: 40, y: -18 };
+    case "boss_titan":     return { x: 48, y: -18 };
+    case "boss_thunder":   return { x: 38, y: -22 };
+    case "boss_centipede": return { x: 54, y: -16 };
+    default:               return { x: 28, y: -16 };
+  }
+}
+
+// 4. DEDICATED HANDCRAFTED CREATURE RENDERERS (Unique anatomy per creature!)
+// ============================================================================
+function drawCreature(S, sp, t, act, phase2) {
+  const [c0, c1, c2, c3, c4, c5] = sp.r;
+  const outCol = mixCol(c0, 0xff050303, 0.78);
+  const p2Col = phase2 ? mixCol(c4, c5, 0.4 + Math.sin(t * 10) * 0.3) : outCol;
+  const eyeCol = hex(sp.eye);
+  const isBoss = sp.tier === "boss", isElite = sp.tier === "elite";
+  const mv = act === "move" ? t * (isBoss ? 11 : 15) : t * 2.6;
+  const bob = act === "move"
+    ? -Math.abs(Math.sin(mv)) * (isBoss ? 3.2 : 2.4)
+    : Math.sin(t * 3.2) * 1.1;
+  const isAtk = act === "attack" || act === "skill1" || act === "skill2";
+  const cyc = (t * 1.35) % 1;
+  const flash = act === "hurt" && ((t * 1.25) % 1) < 0.12;
+  const ko = act === "ko";
+  S.flash = flash; S.flashCol = 0xffffffff;
+
+  const _pose = getCreaturePose(sp, t, act);
+  let baseTx = _pose.tx, baseTy = _pose.ty;
+  let breathe = _pose.breathe;
+  const _cyc = _pose.cyc;
+
+  // Footstep dust puffs behind heavy walkers during move!
+  if (act === "move" && sp.id !== "wasp" && sp.id !== "moth") {
+    const stepP = (mv / Math.PI) % 1;
+    const dustX = (isBoss ? -28 : -16) - stepP * 18;
+    const dustR = (isBoss ? 4.5 : 3.0) * (1 - stepP * 0.55);
+    S.ellipse(dustX, -1 - stepP * 4, dustR, dustR * 0.72, 0, hex("#4a3a2c"), hex("#362a20"), hex("#8c735a"), 0, (1 - stepP) * 0.7);
+  }
+
+  // Telegraph warning pulse ring
+  if (act === "telegraph") {
+    const pulse = 0.55 + Math.sin(t * 22) * 0.4;
+    const rx = isBoss ? 50 : isElite ? 36 : 26;
+    for (let a = 0; a < Math.PI * 2; a += 0.14) S.put(Math.cos(a) * rx, Math.sin(a) * 5, hex("#d94a38"), pulse);
+    baseTy += Math.sin(t * 28) * 1.1; // trembling anticipation!
+  }
+
+  // Contact shadow breathes dynamically with bob height!
+  const shScale = clamp(1 + (bob * 0.03) + breathe, 0.85, 1.12);
+  S.shadow((isBoss ? 42 : isElite ? 30 : 22) * shScale, 4);
+
+  S.tx = baseTx; S.ty = baseTy;
+  S.beginSprite();
+
+  const id = sp.id;
+  if (id === "beetle" || id === "rhino_mech") {
+    // True Scarab / Japanese Rhinoceros Beetle (glossy rounded elytra, black-brown legs, curved Y-horn)
+    const sc = id === "rhino_mech" ? 1.32 : 1.0;
+    const by = -11 * sc + bob;
+    const g = Math.sin(mv) * 3;
+    // Far legs
+    drawLeg(S, -10*sc, by+3*sc, -15*sc+g, by-1*sc, -18*sc+g, 0, c0, c1, c2);
+    drawLeg(S,  -1*sc, by+3*sc,  -3*sc-g, by+0*sc,  -3*sc-g, 0, c0, c1, c2);
+    drawLeg(S,   8*sc, by+3*sc,  14*sc+g, by+0*sc,  17*sc+g, 0, c0, c1, c2);
+    // Low heavy rounded elytra wing cover
+    S.ellipse(-5*sc, by - 1*sc, 16*sc, 9.5*sc, -0.05, c2, c1, c3, c5, 1, 0, 0);
+    // Subtle glossy center suture highlight line
+    S.line(-18*sc, by - 4*sc, 6*sc, by - 5*sc, c4, 1);
+    // Separate pronotum armor shield (darker glossy front cap)
+    S.ellipse(9*sc, by + 0.5*sc, 8.5*sc, 7.5*sc, 0.15, c1, c0, c2, c4, 1, 0, 0);
+    // Head + single authentic curved rhino horn!
+    S.ellipse(16*sc, by + 2.5*sc, 5.5*sc, 4.5*sc, 0.2, c0, c0, c1, c2, 1, 0, 0);
+    const hLift = isAtk && cyc > 0.2 ? -6*sc : 0;
+    S.line(18*sc, by + 1.5*sc, 27*sc, by - 1*sc + hLift, c1, 3.8*sc);
+    S.line(27*sc, by - 1*sc + hLift, 32*sc, by - 9*sc + hLift, c2, 2.5*sc);
+    S.line(32*sc, by - 9*sc + hLift, 30*sc, by - 12*sc + hLift, c3, 1.8*sc);
+    // Near legs (tucked serrated beetle tarsus)
+    drawLeg(S, -8*sc, by+5*sc, -13*sc-g, by+3*sc, -15*sc-g, 0, c0, c2, c3);
+    drawLeg(S,  2*sc, by+5*sc,   1*sc+g, by+3*sc,   2*sc+g, 0, c0, c2, c3);
+    drawLeg(S, 10*sc, by+5*sc,  16*sc-g, by+3*sc,  19*sc-g, 0, c0, c2, c3);
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    S.rect(16*sc, by + 1*sc, 2*sc, 2*sc, hex("#1a130d"));
+    S.put(16.5*sc, by + 1.2*sc, 0xffe8d8c8);
+
+  } else if (id === "boss_titan") {
+    // AUTHENTIC HERCULES BEETLE (Dynastes hercules): black head/pronotum, huge upper + lower pincer horn, golden-olive spotted elytra!
+    const by = -16 + bob;
+    const g = Math.sin(mv) * 3;
+    const blk0 = hex("#0a0a0a"), blk1 = hex("#1b1a18"), blk2 = hex("#302e29"), blk3 = hex("#524e45");
+    // Far legs (jet black)
+    drawLeg(S, -14, by+5, -23+g, by+1, -27+g, 0, blk0, blk1, blk2);
+    drawLeg(S,  -1, by+5,  -4-g, by+1,  -4-g, 0, blk0, blk1, blk2);
+    drawLeg(S,  12, by+5,  21+g, by+1,  25+g, 0, blk0, blk1, blk2);
+    // Golden-olive rounded Hercules elytra wing covers
+    S.ellipse(-10, by - 1, 22, 12.5, -0.04, c3, c2, c4, c5, 1, 0, 0);
+    // Authentic tiny dark olive spots on Hercules wing covers
+    [[-22,-4],[-16,2],[-10,-6],[-4,1],[-19,5],[-7,6],[2,-3]].forEach(([sx,sy]) => S.disc(sx, by+sy, 1.3, blk1));
+    // Jet black sculpted pronotum shield
+    S.ellipse(13, by + 0.5, 11.5, 9.5, 0.12, blk1, blk0, blk2, blk3, 1, 0, 0);
+    // Upper massive curved thoracic horn!
+    const clampLift = isAtk && cyc > 0.2 ? -4 : 0;
+    S.line(18, by - 5, 34, by - 7 + clampLift, blk1, 5.5);
+    S.line(34, by - 7 + clampLift, 48, by - 4 + clampLift, blk1, 4);
+    S.line(48, by - 4 + clampLift, 52, by + 0 + clampLift, blk2, 2.5);
+    S.line(20, by - 6.5, 47, by - 5.2 + clampLift, blk3, 1);
+    // Lower head horn curving UP to form Hercules pincer!
+    S.line(21, by + 4, 34, by + 5, blk1, 4.2);
+    S.line(34, by + 5, 44, by + 1, blk2, 3);
+    S.put(45, by, blk3);
+    // Near legs
+    drawLeg(S, -11, by+7, -19-g, by+4, -22-g, 0, blk0, blk2, blk3);
+    drawLeg(S,   2, by+7,   0+g, by+4,   1+g, 0, blk0, blk2, blk3);
+    drawLeg(S,  15, by+6,  24-g, by+4,  28-g, 0, blk0, blk2, blk3);
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    S.put(21, by + 0.5, hex("#1a130b"));
+    S.put(21, by, 0xffd9cfa8);
+
+  } else if (id === "spider" || id === "boss_spider") {
+    const sc = id === "boss_spider" ? 1.48 : 1.0;
+    const by = -16 * sc + bob;
+    for (let i = 0; i < 4; i++) {
+      const ang = (i - 1.5) * 0.42, g = Math.sin(mv + i * 1.4) * 3;
+      const bx = (i < 2 ? -5 : 5) * sc;
+      const kx = bx + Math.sin(ang) * 18 * sc + (i < 2 ? -10 : 10) * sc;
+      const ky = by - 11 * sc + (i % 2) * 3 * sc;
+      drawLeg(S, bx, by + 2*sc, kx, ky, kx + (i < 2 ? -8 : 8)*sc + g, 0, c0, c1, c3);
+    }
+    S.ellipse(-12*sc, by - 3*sc, 13.5*sc, 10.5*sc, -0.22, c2, c1, c3, c4, 1, 0, 0);
+    if (id === "spider") S.disc(-11*sc, by - 2*sc, 2.8*sc, eyeCol); // crimson black widow mark
+    else { S.line(-18*sc, by-6*sc, -6*sc, by-2*sc, c4, 1.8); S.line(-16*sc, by+1*sc, -5*sc, by-6*sc, c1, 1.8); }
+    S.ellipse(6*sc, by + 1*sc, 8.2*sc, 6.8*sc, 0.05, c2, c1, c3, c4);
+    const fOpen = isAtk ? 3*sc : 0;
+    S.line(12*sc, by+3*sc, 16*sc+fOpen, by+7*sc, c3, 2.2);
+    for (let i = 0; i < 4; i++) {
+      const g = Math.sin(mv + i * 1.4 + Math.PI) * 3;
+      const bx = (i < 2 ? -3 : 7) * sc;
+      const kx = bx + (i < 2 ? -16 : 16) * sc + (i % 2 ? 4 : -4) * sc;
+      drawLeg(S, bx, by + 3*sc, kx, by - 8*sc, kx + (i < 2 ? -6 : 6)*sc + g, 0, c1, c3, c4);
+    }
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    S.rect(8*sc, by-1*sc, 2*sc, 2*sc, eyeCol);
+    S.rect(11*sc, by-1.5*sc, 1.5*sc, 1.5*sc, eyeCol);
+
+  } else if (id === "larva") {
+    // AUTHENTIC PLUMP C-SHAPED BEETLE GRUB (cream-white folded segments + reddish-brown head capsule + 3 tiny legs!)
+    const headCol = hex("#59321c"), headHi = hex("#8a5433");
+    const segs = [
+      [-15, -14, 6.5, 5.8], [-16, -8, 7.2, 6.0], [-11, -5, 7.5, 6.0],
+      [-4, -4.5, 7.5, 5.8], [3, -5.5, 7.0, 5.5], [9, -8, 6.5, 5.2], [14, -11, 5.5, 4.8]
+    ];
+    // Tiny curved grub legs underneath front segments
+    S.line(6, -3, 8, 0, headCol, 1.6); S.line(10, -4, 13, 0, headCol, 1.6); S.line(14, -6, 17, -1, headCol, 1.6);
+    segs.forEach(([sx, sy, rx, ry], i) => {
+      const wob = act === "move" ? Math.sin(mv + i * 0.9) * 1.4 : 0;
+      const isTail = i === 0;
+      S.ellipse(sx, sy + wob, rx, ry, 0, isTail ? c3 : c4, c2, c5, 0xffffffff, 1, 0, 0);
+      // Fold crease line between plump grub segments
+      if (i > 0) S.line(sx - 2, sy - ry*0.6 + wob, sx - 2, sy + ry*0.5 + wob, c2, 1);
+    });
+    // Distinct reddish-brown head capsule & dark mandibles
+    S.ellipse(17, -12, 5.2, 4.8, 0.2, headCol, c0, headHi, 0, 1, 0, 0);
+    S.line(21, -11, 24, -10, c0, 1.6);
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    S.put(18, -13, c0);
+
+  } else if (id === "wasp") {
+    const fy = -32 + Math.sin(t * 9) * 5.5; S.tx += Math.cos(t * 4.5) * 3.5;
+    const wf = Math.sin(t * 40) * 8;
+    S.ellipse(-3, fy - 11 + wf * 0.3, 15, 4.5, -0.32, 0xffeef2f5, 0xffb3bdc4, 0xffffffff, 0xffffffff, 0.72);
+    S.ellipse(-13, fy + 2, 12.5, 6.2, 0.26, c3, c1, c4, c5, 1, 5, c0);
+    S.line(-23, fy + 5, -31, fy + 8, c0, 2);
+    S.ellipse(1, fy - 1, 8, 6, 0, c1, c0, c3, c4);
+    S.ellipse(11, fy + 1, 6, 5.2, 0.15, c3, c1, c4, c5);
+    S.line(0, fy + 4, -3, fy + 10, c0, 1.6); S.line(5, fy + 4, 5, fy + 10, c0, 1.6);
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    S.rect(12, fy - 1, 2.5, 2.5, eyeCol);
+
+  } else if (id === "scorpion" || id === "boss_scorpion") {
+    // True flat-bodied scorpion: NO turtle neck/head! Flat fused prosoma + 2 distinct bent claw arms (open curved pincers!) + 8 low legs + smooth arched tail
+    const sc = id === "boss_scorpion" ? 1.48 : 1.0;
+    const by = -9 * sc + bob;
+    const g = Math.sin(mv) * 2.2;
+    // Far legs (4 low sprawling arachnid legs)
+    for (let i = 0; i < 4; i++) {
+      const lx = (-11 + i * 5.8) * sc;
+      drawLeg(S, lx, by + 2*sc, lx - 3*sc + g, by - 1.5*sc, lx - 5*sc + g, 0, c0, c1, c2);
+    }
+    // Far curved pincer arm (lower/offset behind for real 2-claw depth!)
+    const pSnap = isAtk && act === "attack" ? Math.sin(cyc * Math.PI) * 5 * sc : 0;
+    S.line(6*sc, by + 1*sc, 13*sc + pSnap*0.4, by + 4*sc, c1, 2.2*sc); // shoulder -> elbow
+    S.line(13*sc + pSnap*0.4, by + 4*sc, 19*sc + pSnap, by + 2*sc, c1, 2.0*sc); // forearm
+    S.line(19*sc + pSnap, by + 2*sc, 25*sc + pSnap, by - 0.5*sc, c0, 1.8*sc); // upper jaw
+    S.line(19*sc + pSnap, by + 2.5*sc, 24*sc + pSnap, by + 4.5*sc, c0, 1.5*sc); // lower jaw
+
+    // Graceful arched 5-segment segmented tail (metasoma) overhead
+    const tWhip = isAtk && act === "skill1" ? Math.sin(cyc * Math.PI) * 14 * sc : 0;
+    const tSway = Math.sin(t * 3.1) * 1.8;
+    const segs = [[-12, -1], [-19, -7], [-20 + tSway*0.3, -16], [-14 + tSway*0.6, -24 + tSway*0.2], [-5 + tSway + tWhip/sc, -27 + tWhip*0.35/sc]];
+    for (let i = 0; i < segs.length - 1; i++) {
+      S.line(segs[i][0]*sc, by+segs[i][1]*sc, segs[i+1][0]*sc, by+segs[i+1][1]*sc, c2, (4.8 - i*0.4)*sc);
+      S.line(segs[i][0]*sc, by+segs[i][1]*sc-1, segs[i+1][0]*sc, by+segs[i+1][1]*sc-1, c4, 1.4*sc);
+    }
+    segs.forEach(([sx, sy], i) => S.ellipse(sx*sc, by+sy*sc, (3.4-i*0.2)*sc, (2.8-i*0.18)*sc, 0, c2, c1, c4, c5));
+    // Sharp curved telson + downward needle stinger
+    const tx = segs[4][0]*sc, ty = by + segs[4][1]*sc;
+    S.ellipse(tx + 3.5*sc, ty + 0.5*sc, 3.0*sc, 2.2*sc, 0.25, c3, c1, c4, c5);
+    S.line(tx + 5.5*sc, ty + 0.5*sc, tx + 9.5*sc, ty + 5*sc, c0, 1.8*sc);
+
+    // Wide flat segmented body (mesosoma + fused flat front prosoma — NO protruding neck!)
+    S.ellipse(-2*sc, by, 13*sc, 4.4*sc, 0, c2, c1, c3, c4, 1, 5, c0);
+    // Tiny front chelicerae fangs flush at the face
+    S.line(10*sc, by + 0.5*sc, 12.5*sc, by + 2.2*sc, c1, 1.5*sc);
+
+    // Near 4 legs (brighter chitin for depth)
+    for (let i = 0; i < 4; i++) {
+      const lx = (-8 + i * 5.8) * sc;
+      drawLeg(S, lx, by + 2.8*sc, lx - 1*sc - g, by + 0.5*sc, lx - 2*sc - g, 0, c1, c3, c4);
+    }
+
+    // Near prominent bent SCORPION CLAW (clearly separated upper & lower curved pincers!)
+    const elX = 11*sc + pSnap*0.3, elY = by - 4.5*sc;
+    S.line(6*sc, by - 0.5*sc, elX, elY, c2, 2.8*sc); // shoulder -> raised elbow
+    S.line(elX, elY, 18*sc + pSnap*0.8, by - 5.5*sc, c3, 2.6*sc); // forearm forward
+    // Palm base of claw
+    S.ellipse(20*sc + pSnap*0.8, by - 5.0*sc, 3.8*sc, 2.6*sc, -0.1, c3, c1, c4, c5);
+    // Wide OPEN curved crab/scorpion pincers (clear gap in middle!)
+    const gap = isAtk && act === "attack" ? Math.sin(cyc * Math.PI) * 2.5 * sc : 0;
+    S.line(22*sc + pSnap*0.8, by - 6.8*sc, 29*sc + pSnap, by - 9.2*sc - gap, c2, 1.8*sc);
+    S.line(29*sc + pSnap, by - 9.2*sc - gap, 32*sc + pSnap, by - 6.8*sc - gap, c1, 1.4*sc);
+    S.line(22*sc + pSnap*0.8, by - 3.2*sc, 29*sc + pSnap, by - 1.2*sc + gap, c2, 1.8*sc);
+    S.line(29*sc + pSnap, by - 1.2*sc + gap, 31.5*sc + pSnap, by - 3.4*sc + gap, c1, 1.4*sc);
+
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    // Tiny dark bead eyes tucked flush on the flat carapace!
+    S.put(7*sc, by - 2.2*sc, c0);
+    S.put(9*sc, by - 1.8*sc, c0);
+
+  } else if (id === "mantis" || id === "boss_thunder") {
+    // True Praying Mantis: ultra-slender stick-thin neck, tapered sleek folded wings, sharp triangular head with big side eyes, graceful praying Z-blade arms!
+    const sc = id === "boss_thunder" ? 1.42 : 1.0;
+    const by = -14 * sc + bob;
+    const g = Math.sin(mv) * 2.5;
+    // Ultra-delicate long walking legs (back pair + mid pair)
+    const drawThinLeg = (x0, y0, kx, ky, fx, fy, col) => {
+      S.line(x0, y0, kx, ky, col, 1.4*sc);
+      S.line(kx, ky, fx, fy, col, 1.1*sc);
+      S.put(fx + 1, fy, col);
+    };
+    drawThinLeg(-11*sc, by + 1*sc, -18*sc + g, by - 6*sc, -26*sc + g, 0, c1);
+    drawThinLeg( -4*sc, by + 1*sc,  -7*sc - g, by - 4*sc, -11*sc - g, 0, c1);
+
+    // Long slender tapered abdomen + folded leaf wings (sleek, pointed tip!)
+    S.ellipse(-15*sc, by + 0.5*sc, 13.5*sc, 3.8*sc, 0.16, c2, c1, c3, c4, 1, 0, 0);
+    S.line(-28*sc, by + 2.8*sc, -3*sc, by - 1.2*sc, c4, 1.1*sc);
+
+    // Graceful ultra-slender upright prothorax (neck!)
+    const neckX = 8.5*sc, neckY = by - 17*sc;
+    S.line(-2*sc, by + 0*sc, neckX, neckY, c2, 2.8*sc);
+    S.line(-1.5*sc, by - 0.5*sc, neckX, neckY, c3, 1.4*sc);
+
+    // Far praying arm (slightly offset for real 2-arm silhouette!)
+    const strike = isAtk ? Math.sin(cyc * Math.PI) * 12 * sc : 0;
+    S.line(5.5*sc, by - 12*sc, 10*sc + strike*0.3, by - 3*sc, c1, 2.0*sc);
+    S.line(10*sc + strike*0.3, by - 3*sc, 16*sc + strike*0.8, by - 10*sc, c1, 2.0*sc);
+    S.line(16*sc + strike*0.8, by - 10*sc, 13*sc + strike*0.8, by - 2*sc, c0, 1.4*sc);
+
+    // Near slender walking legs
+    drawThinLeg( -9*sc, by + 1.5*sc, -15*sc - g, by - 4*sc, -21*sc - g, 0, c3);
+    drawThinLeg( -2*sc, by + 1.5*sc,  -3*sc + g, by - 3*sc,  -5*sc + g, 0, c3);
+
+    // Near iconic praying raptorial forearm (sharp folded blade!)
+    S.line(6.5*sc, by - 13*sc, 13*sc + strike*0.35, by - 2.5*sc, c2, 2.4*sc);
+    S.line(13*sc + strike*0.35, by - 2.5*sc, 20*sc + strike, by - 11*sc, c3, 2.6*sc);
+    S.line(20*sc + strike, by - 11*sc, 16*sc + strike, by - 2*sc, c4, 1.5*sc);
+    // Tiny sharp hook tip
+    S.line(16*sc + strike, by - 2*sc, 19*sc + strike, by + 0.5*sc, c1, 1.1*sc);
+
+    // Crisp small inverted-triangle mantis head + fine sweeping antennae
+    S.ellipse(neckX + 1.5*sc, neckY - 2*sc, 3.6*sc, 3.2*sc, -0.2, c3, c1, c4, c5);
+    const ma1 = Math.sin(t * 4.6) * 2.2, ma2 = Math.sin(t * 3.9 + 1.1) * 2.4;
+    S.line(neckX + 1.5*sc, neckY - 5*sc, neckX + 11*sc, neckY - 12*sc + ma1, c2, 1);
+    S.line(neckX + 0.5*sc, neckY - 5*sc, neckX + 7*sc, neckY - 14*sc + ma2, c3, 1);
+
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    // Distinct mantis round bulbous side eye with dark center pupil
+    S.disc(neckX + 3.2*sc, neckY - 2.8*sc, 1.9*sc, eyeCol);
+    S.put(neckX + 3.8*sc, neckY - 2.8*sc, c0);
+
+  } else if (id === "spore_mother") {
+    // Authentic wide flat SHIELD BUG / LICHEN STINK BUG (pentagonal armored shield carapace, NOT stacked eggs!)
+    const by = -11 + bob;
+    const g = Math.sin(mv) * 2.5;
+    drawLeg(S, -11, by+3, -18+g, by+1, -22+g, 0, c0, c1, c2);
+    drawLeg(S,   0, by+4,  -2-g, by+1,  -2-g, 0, c1, c2, c3);
+    drawLeg(S,  11, by+3,  18+g, by+1,  22+g, 0, c1, c2, c3);
+    // Wide armored hexagonal/pentagonal shield carapace
+    S.ellipse(-2, by - 2, 18, 9, -0.05, c2, c1, c3, c4, 1, 0, 0);
+    S.ellipse(0, by - 5, 13, 6.5, 0, c3, c2, c4, c5, 1, 0, 0);
+    // Natural lichen-bark speckles
+    [[-10,-4],[-2,-8],[6,-5],[-5,-1],[4,-1]].forEach(([sx,sy]) => S.disc(sx, by+sy, 1.5, c4));
+    // Tucked small shield-bug head & antennae
+    S.ellipse(15, by + 1, 5.5, 4.2, 0.1, c1, c0, c2, c3);
+    S.line(18, by, 26, by - 4, c2, 1);
+    S.line(18, by + 1, 25, by + 3, c2, 1);
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    S.put(16, by, c0);
+
+  } else if (id === "moth") {
+    const fy = -34 + Math.sin(t * 6.5) * 6.5; S.tx += Math.sin(t * 3.2) * 4;
+    const wf = Math.sin(t * 14) * 12;
+    S.ellipse(-19, fy - 4 + wf * 0.4, 21, 13, -0.32, c2, c1, c3, c4);
+    S.ellipse(19, fy - 4 + wf * 0.4, 21, 13, 0.32, c2, c1, c3, c4);
+    S.disc(-21, fy - 5 + wf * 0.4, 4, c4); S.disc(-21, fy - 5 + wf * 0.4, 2, c0);
+    S.disc(21, fy - 5 + wf * 0.4, 4, c4); S.disc(21, fy - 5 + wf * 0.4, 2, c0);
+    S.ellipse(0, fy, 7, 14, 0, c2, c1, c4, c5);
+    S.line(-3, fy - 13, -11, fy - 22, c3, 2);
+    S.line(3, fy - 13, 11, fy - 22, c3, 2);
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    S.put(-2, fy - 9, c0); S.put(2, fy - 9, c0);
+
+  } else if (id === "boss_centipede") {
+    // AUTHENTIC VIETNAMESE GIANT RED-HEADED CENTIPEDE (Scolopendra subspinipes!)
+    // Low sleek overlapping armored mahogany tergite plates + crisp paired ochre legs hugging ground + curved head antennae + red-black forcipules!
+    const segCount = 8;
+    const pts = [];
+    for (let i = 0; i < segCount; i++) {
+      const sx = -48 + i * 12.5;
+      const rear = (act === "skill1" && i >= 4) ? (i - 3) * (3.8 + Math.sin(cyc * Math.PI) * 2.4) : 0;
+      const sy = -7.5 - Math.sin(t * 4.2 + i * 0.85) * (act === "move" ? 3.2 : 1.6) - rear;
+      pts.push([sx, sy]);
+    }
+    // Far legs behind plates
+    pts.forEach(([sx, sy], i) => {
+      if (i === segCount - 1) return;
+      const g = Math.sin(mv + i * 1.1) * 2.5;
+      drawLeg(S, sx - 1, sy + 2, sx - 4 + g, sy - 1, sx - 6 + g, 0, c0, c2, c3);
+    });
+    // Sleek overlapping armored plates (dark mahogany-red)
+    pts.forEach(([sx, sy], i) => {
+      const isHead = i === segCount - 1;
+      S.ellipse(sx, sy, isHead ? 7.5 : 8.5, isHead ? 5.2 : 5.0, 0, isHead ? c3 : c2, c1, c3, c4, 1, 0, 0);
+      if (!isHead) S.line(sx - 4, sy - 4.2, sx + 4, sy - 4.2, c0, 1);
+    });
+    // Rear trailing terminal legs (iconic centipede V-tail!)
+    const [tx0, ty0] = pts[0];
+    S.line(tx0 - 6, ty0, tx0 - 15, ty0 - 5, c3, 2.5);
+    S.line(tx0 - 15, ty0 - 5, tx0 - 20, ty0 - 2, c4, 1.5);
+    // Near paired ochre-orange legs hugging ground cleanly!
+    pts.forEach(([sx, sy], i) => {
+      if (i === segCount - 1) return;
+      const g = Math.sin(mv + i * 1.1 + Math.PI) * 2.5;
+      drawLeg(S, sx + 1, sy + 3, sx + 4 + g, sy + 0.5, sx + 6 + g, 0, c1, c4, c5);
+    });
+    // Sweeping antennae & curved venomous forcipules on red head
+    const [hx, hy] = pts[segCount - 1];
+    const ca = Math.sin(t * 5.2) * 3.0;
+    S.line(hx + 5, hy - 2, hx + 16, hy - 11 + ca, c3, 1.8);
+    S.line(hx + 16, hy - 11 + ca, hx + 25, hy - 10 + ca * 1.4, c4, 1);
+    S.line(hx + 5, hy + 2, hx + 13, hy + 4, c1, 2.2);
+    S.line(hx + 13, hy + 4, hx + 15, hy + 1, c0, 1.5);
+    S.endSpriteOutline(phase2 ? p2Col : outCol);
+    S.put(hx + 3, hy - 1.5, c0);
+  }
+
+  S.flash = false; S.tx = 0; S.ty = 0;
+}
+
+// ============================================================================
+// 5. 42 REBUILT PIXELFX-STYLE ATTACKS & SKILLS (4-Phase Locked to Body Pose!)
+// ============================================================================
+function drawFXPuff(S, x, y, r, c0, c1, a) {
+  if (a <= 0.04 || r <= 0.5) return;
+  S.ellipse(x, y, r, r * 0.78, 0, c0, c0, c1, 0, a);
+}
+function drawRockShard(S, x, y, sz, cDark, cLight, a = 1) {
+  if (a <= 0.05) return;
+  S.rect(x - sz * 0.5, y - sz * 0.5, sz, sz, cDark, a);
+  S.put(x - sz * 0.3, y - sz * 0.3, cLight, a);
+}
+function drawTaperedArc(S, cx, cy, rx, ry, a0, a1, thick, cols, alpha, glow = 0.55) {
+  if (alpha <= 0.04) return;
+  const steps = Math.max(14, Math.ceil(Math.abs(a1 - a0) * Math.max(rx, ry) * 1.4));
+  const last = cols.length - 1;
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const ang = a0 + (a1 - a0) * u;
+    const taper = Math.sin(u * Math.PI);
+    const w = Math.max(0.6, thick * Math.pow(taper, 0.75));
+    const px = cx + Math.cos(ang) * rx;
+    const py = cy + Math.sin(ang) * ry;
+    const col = cols[Math.min(last, Math.floor(taper * last * 0.99))];
+    S.disc(px, py, w * 0.5, col, alpha);
+    if (glow > 0 && taper > 0.35) S.glow(px, py, cols[last], glow * alpha * taper * 0.55);
+  }
+}
+function drawShockRing(S, cx, cy, rx, ry, cDark, cHi, alpha) {
+  if (alpha <= 0.04) return;
+  const steps = 28;
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const front = Math.sin(a) > 0;
+    const px = cx + Math.cos(a) * rx;
+    const py = cy + Math.sin(a) * ry;
+    S.put(px, py, front ? cHi : cDark, alpha * (front ? 0.95 : 0.45));
+    if (front) S.put(px, py + 0.8, cDark, alpha * 0.55);
+  }
+}
+function drawImpactBurst(S, x, y, size, cCore, cRim, alpha) {
+  if (alpha <= 0.04) return;
+  S.star(x, y, size, Math.max(1.0, size * 0.16), cCore, cRim, alpha * 0.75);
+  S.glow(x, y, cRim, alpha * 0.6);
+}
+function drawRadialWeb(S, ax, ay, tx, ty, r, cMain, cHi, alpha) {
+  if (alpha <= 0.04) return;
+  // Solid silk tether from fangs to web hub
+  S.line(ax, ay, tx, ty, cHi, 1.0, alpha * 0.8);
+  const spokes = 10;
+  for (let i = 0; i < spokes; i++) {
+    const a = (i / spokes) * Math.PI * 2;
+    S.line(tx, ty, tx + Math.cos(a) * r, ty + Math.sin(a) * r * 0.88, i % 2 ? cMain : cHi, 1.0, alpha * 0.85);
+  }
+  const rings = 3;
+  for (let k = 1; k <= rings; k++) {
+    const rr = (k / rings) * r;
+    for (let i = 0; i < spokes; i++) {
+      const a0 = (i / spokes) * Math.PI * 2;
+      const a1 = ((i + 1) / spokes) * Math.PI * 2;
+      S.line(
+        tx + Math.cos(a0) * rr, ty + Math.sin(a0) * rr * 0.88,
+        tx + Math.cos(a1) * rr, ty + Math.sin(a1) * rr * 0.88,
+        k === rings ? cHi : cMain, 1.0, alpha * (k === rings ? 0.9 : 0.72)
+      );
+    }
+  }
+}
+function drawWindRibbon(S, x, y, len, amp, freq, ph, col, alpha) {
+  if (alpha <= 0.04) return;
+  const steps = Math.max(8, Math.ceil(len / 2));
+  for (let i = 0; i < steps; i++) {
+    const u = i / steps;
+    const px = x + u * len;
+    const py = y + Math.sin(u * freq + ph) * amp;
+    const fade = Math.sin(u * Math.PI);
+    S.put(px, py, col, alpha * fade);
+  }
+}
+function drawShieldDome(S, cx, cy, r, cRim, cHi, alpha) {
+  if (alpha <= 0.04) return;
+  drawTaperedArc(S, cx, cy, r * 0.55, r, -1.25, 1.25, 3.6, [cRim, cHi, 0xffffffff], alpha * 0.9, 0.5);
+  drawTaperedArc(S, cx - 3, cy, r * 0.42, r * 0.82, -1.05, 1.05, 1.8, [cRim, cHi], alpha * 0.45, 0.25);
+}
+function drawGroundSpikes(S, x0, count, step, hMax, cDark, cHi, prog, alpha) {
+  if (alpha <= 0.04) return;
+  for (let i = 0; i < count; i++) {
+    const local = clamp(prog * 1.9 - i * 0.18, 0, 1);
+    const wave = Math.sin(local * Math.PI);
+    const h = wave * hMax;
+    if (h < 2) continue;
+    const px = x0 + i * step;
+    S.line(px - 3, 0, px + 1, -h, cDark, 4.5, alpha);
+    S.line(px - 1, 0, px + 1, -h, cHi, 1.8, alpha);
+    S.put(px + 1, -h, 0xffffffff, alpha * 0.7);
+  }
+}
+function drawVenomArc(S, ox, oy, vx, vy, grav, n, c0, c1, prog, alpha) {
+  if (alpha <= 0.04) return;
+  for (let i = 0; i < n; i++) {
+    const p = clamp(prog * 1.2 - i * 0.07, 0, 1);
+    if (p <= 0 || p >= 1) continue;
+    const x = ox + vx * p;
+    const y = oy + vy * p + grav * p * p;
+    S.disc(x, y, Math.max(0.9, 2.5 - p * 1.2), i % 2 ? c0 : c1, alpha * (1 - p * 0.35));
+    S.glow(x, y, c1, alpha * 0.35);
+  }
+}
+
+function drawCreatureFX(S, sp, t, act) {
+  if (act === "idle" || act === "move") return;
+  const id = sp.id;
+  const [c0, c1, c2, c3, c4, c5] = sp.r;
+  const pose = getCreaturePose(sp, t, act);
+  const anc = getWeaponAnchor(id);
+  const mx = anc.x + pose.tx;
+  const my = anc.y + pose.ty;
+  const cyc = pose.cyc;
+  const a = pose.fxAlpha;
+  const dustDark = hex("#3d2f22"), dustMid = hex("#7a624a"), dustHi = hex("#bfa382");
+  const white = 0xffffffff;
+
+  // Hurt & KO feedback
+  if (act === "hurt") {
+    if (cyc < 0.42) {
+      const k = 1 - cyc / 0.42;
+      drawImpactBurst(S, pose.tx, -18 + pose.ty, 14 * k + 4, white, c4, k);
+      for (let i = 0; i < 6; i++) {
+        const ang = i * 1.05 + 0.3;
+        drawRockShard(S, pose.tx + Math.cos(ang) * cyc * 62, -18 + Math.sin(ang) * cyc * 42, 2.4, c2, c5, k);
+      }
+    }
+    return;
+  }
+  if (act === "ko") {
+    const r = 10 + cyc * 34;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      drawFXPuff(S, Math.cos(ang) * r, -8 + Math.sin(ang) * r * 0.32, 2.5 + (1 - cyc) * 3.5, dustDark, dustMid, 1 - cyc * 0.8);
+    }
+    for (let i = 0; i < 3; i++) {
+      const ang = t * 4.5 + i * (Math.PI * 2 / 3);
+      S.star(Math.cos(ang) * 15, -30 + Math.sin(ang) * 4, 3.2, 1, white, c4, 0.55);
+    }
+    return;
+  }
+
+  // Telegraph warning glint & ground danger ring!
+  if (act === "telegraph") {
+    const p = pose.chargeAmt;
+    drawImpactBurst(S, mx - 4, my, 4 + p * 6, white, c4, 0.5 + p * 0.5);
+    drawShockRing(S, pose.tx + 28, -1, 12 + p * 12, 3.5, c2, c5, 0.5 + p * 0.45);
+    return;
+  }
+
+  // PHASE 1: Wind-up anticipation glint strictly at weapon tip!
+  if (pose.phase === "windup") {
+    drawImpactBurst(S, mx - 2, my, 2.5 + pose.chargeAmt * 5.0, white, c4, 0.45 + pose.chargeAmt * 0.5);
+    return;
+  }
+
+  const prog = clamp((cyc - 0.22) / 0.78, 0, 1);
+  const strike = clamp((cyc - 0.22) / 0.24, 0, 1);
+
+  // --- 1. BEETLE (Bọ Cánh Cứng Đen) ---
+  if (id === "beetle") {
+    if (act === "attack") {
+      // Forward curved headbutt bash + pebble chips
+      drawTaperedArc(S, mx + 6, my, 12, 14, -1.1, 1.0, 3.5, [c2, c4, white], a);
+      if (pose.phase === "impact" || pose.phase === "strike") drawImpactBurst(S, mx + 17, my, 7, white, c4, a);
+      for (let i = 0; i < 4; i++) drawRockShard(S, mx + 8 + i * 5 * strike, my + (i - 1.5) * 4 + strike * strike * 8, 2, dustDark, dustHi, a);
+    } else if (act === "skill1") {
+      // Ground slam shockwave ring + dust plumes
+      drawShockRing(S, pose.tx + 2, -1, 10 + strike * 34, 4 + strike * 4, dustDark, dustHi, a);
+      for (let i = 0; i < 5; i++) {
+        const px = pose.tx - 20 + i * 10 + (i - 2) * strike * 6;
+        drawFXPuff(S, px, -3 - Math.sin(prog * Math.PI) * 5, 3.5 + (1 - prog) * 2, dustDark, dustMid, a * 0.85);
+      }
+    } else {
+      // Protective chitin dome shield cleanly in front
+      const spR = 14 + Math.sin(t * 14) * 2.5; drawShieldDome(S, mx + 8 + Math.sin(t * 10) * 1.5, my + 2, spR, c3, c5, a);
+    }
+
+  // --- 2. SPIDER (Nhện Độc Hang Tối) ---
+  } else if (id === "spider") {
+    if (act === "attack") {
+      // Curved twin fang X-slash cleanly ahead of jaws + venom droplets
+      drawTaperedArc(S, mx + 8, my, 13, 12, -1.0, 0.9, 3.0, [c2, c4, white], a);
+      drawTaperedArc(S, mx + 10, my, 12, 11, 0.95, -0.95, 2.5, [c2, c4, white], a);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 18, my, 6.5, white, c4, a);
+      drawVenomArc(S, mx + 10, my + 2, 20, -4, 24, 4, hex("#4aa832"), hex("#8ce65a"), strike, a);
+    } else if (act === "skill1") {
+      // Continuous solid radial web launched ahead!
+      drawRadialWeb(S, mx, my, mx + 12 + prog * 44, my + 2 + Math.sin(t * 10) * 2, 10 + prog * 9, hex("#b8b4ab"), white, a);
+    } else {
+      // Arcing toxic venom spray
+      drawVenomArc(S, mx + 2, my, 52, -10, 28, 7, hex("#3c9428"), hex("#96ee66"), prog, a);
+      drawShockRing(S, mx + 44, -1, 10 + prog * 8, 2.5, hex("#2b681d"), hex("#88e055"), a * 0.75);
+    }
+
+  // --- 3. LARVA (Ấu Trùng Bọ Hung) ---
+  } else if (id === "larva") {
+    if (act === "attack") {
+      // Small crunching mandible nip + dirt sparks
+      drawTaperedArc(S, mx + 7, my - 2, 9, 8, -1.0, 0.4, 2.6, [c2, c4, white], a);
+      drawTaperedArc(S, mx + 7, my + 2, 9, 8, 1.0, -0.4, 2.6, [c2, c4, white], a);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 14, my, 5, white, c5, a);
+    } else if (act === "skill1") {
+      // Acidic glob spit arc + ground splash
+      drawVenomArc(S, mx + 2, my, 46, -14, 30, 6, hex("#84a82a"), hex("#d8f06a"), prog, a);
+      drawFXPuff(S, mx + 42, -2, 3.5 + prog * 4, hex("#59701c"), hex("#c7e858"), a * 0.7);
+    } else {
+      // Bouncy belly-slam dust wave!
+      drawShockRing(S, pose.tx, -1, 10 + strike * 26, 3.5 + strike * 2, dustDark, dustHi, a);
+      for (let i = 0; i < 4; i++) drawFXPuff(S, pose.tx - 16 + i * 11, -3, 3.5, dustDark, dustMid, a * 0.8);
+    }
+
+  // --- 4. WASP (Ong Bắp Cày Đất) ---
+  } else if (id === "wasp") {
+    if (act === "attack") {
+      // Clean rear dive ribbons behind tail + sharp forward diagonal stinger thrust!
+      for (let i = 0; i < 3; i++) drawWindRibbon(S, pose.tx - 26, pose.ty - 36 + i * 6, 16, 1.2, 5, t * 14 + i, c5, a * 0.7);
+      drawTaperedArc(S, mx + 2, my, 14, 12, -0.55, 0.55, 3.2, [c3, c4, white], a);
+      S.line(mx + 2, my - 1, mx + 34 * (0.4 + strike * 0.6), my + 12 * (0.4 + strike * 0.6), c4, 2.8, a);
+      S.line(mx + 5, my - 0.5, mx + 34 * (0.4 + strike * 0.6), my + 12 * (0.4 + strike * 0.6), white, 1.1, a);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 35, my + 12, 7.5, white, c4, a);
+    } else if (act === "skill1") {
+      // 3 crisp stinger darts flying forward with air-streak tails
+      for (let i = 0; i < 3; i++) {
+        const p = clamp(prog * 1.25 - i * 0.14, 0, 1);
+        const dx = mx + 4 + p * 58, dy = my - 8 + i * 8 + p * 8;
+        S.line(dx - 16, dy - 2, dx - 3, dy, white, 1.0, a * 0.6);
+        S.line(dx - 10, dy - 1, dx, dy, c0, 2.8, a);
+        S.line(dx - 7, dy - 0.5, dx + 1, dy, c4, 1.8, a);
+        S.star(dx + 2, dy, 3.5, 0.9, white, c4, a * 0.6);
+      }
+    } else {
+      // Concentric buzz sonic rings
+      for (let i = 0; i < 3; i++) {
+        const p = clamp((prog + i * 0.28) % 1, 0, 1);
+        drawShockRing(S, mx - 8, my - 4, 8 + p * 28, 5 + p * 12, c2, c5, a * (1 - p) * 0.9);
+      }
+    }
+
+  // --- 5. SCORPION (Bọ Cạp Cát) ---
+  } else if (id === "scorpion") {
+    if (act === "attack") {
+      // Symmetrical snapping pincer crescent arcs cleanly ahead of claws!
+      const close = Math.sin(clamp(strike, 0, 1) * Math.PI * 0.65);
+      const gap = (1 - close) * 8 + 1.5;
+      drawTaperedArc(S, mx + 4, my - gap * 0.4, 12, 11, -1.05, 0.45, 3.0, [c2, c4, white], a);
+      drawTaperedArc(S, mx + 4, my + gap * 0.4, 12, 11, 1.05, -0.45, 3.0, [c2, c4, white], a);
+      if (pose.phase === "impact") {
+        drawImpactBurst(S, mx + 15, my, 7, white, c5, a);
+        drawFXPuff(S, mx + 8, -2, 3.5, dustDark, dustMid, a * 0.75);
+      }
+    } else if (act === "skill1") {
+      // Overhead tail-whip crescent connected straight down into sand impact
+      drawTaperedArc(S, mx - 12, my - 10, 26, 26, -1.7, 0.68, 4.4, [c1, c3, c5, white], a);
+      drawShockRing(S, mx + 12, -1, 12 + strike * 10, 3, dustDark, dustHi, a);
+      drawGroundSpikes(S, mx + 2, 3, 7, 13, dustDark, dustHi, prog, a);
+    } else {
+      // Swirling desert sand-gust funnel ahead
+      for (let h = 0; h < 36; h += 4) {
+        const w = 5 + h * 0.34;
+        const sx = mx + 8 + prog * 34 + Math.sin(t * 20 + h * 0.32) * w;
+        drawFXPuff(S, sx, -2 - h, 2.2 + h * 0.045, dustMid, dustHi, a * 0.82);
+      }
+    }
+
+  // --- 6. MANTIS (Bọ Ngựa Xanh) ---
+  } else if (id === "mantis") {
+    if (act === "attack") {
+      // Twin crisp scissor-scythe arcs ahead of forearms
+      drawTaperedArc(S, mx + 5, my - 1, 18, 16, -1.05, 0.75, 3.6, [c2, c4, white], a);
+      drawTaperedArc(S, mx + 5, my + 1, 16, 14, 0.9, -0.85, 2.8, [c2, c4, white], a * 0.9);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 22, my - 2, 6.5, white, c5, a);
+    } else if (act === "skill1") {
+      // Razor blink-dash crescent + clean horizontal cut line ahead
+      const len = 16 + prog * 52;
+      drawTaperedArc(S, mx + 6 + prog * 30, my, 18, 18, -1.0, 0.95, 4.2, [c2, c4, white], a);
+      S.line(mx + 2, my, mx + len, my, c5, 1.8, a * 0.9);
+      drawImpactBurst(S, mx + len, my, 6.5, white, c5, a);
+    } else {
+      // Calm battle-focus wind ring around body
+      drawShockRing(S, pose.tx, -1, 14 + Math.sin(t * 12) * 3, 4, c2, c5, a * 0.85);
+      for (let i = 0; i < 3; i++) drawWindRibbon(S, mx - 20 + i * 8, -32 + i * 6, 14, 1.5, 4, t * 12 + i, c5, a * 0.6);
+    }
+
+  // --- 7. RHINO_MECH (Bọ Hung Sừng Nhám) ---
+  } else if (id === "rhino_mech") {
+    if (act === "attack") {
+      // Bold forward horn uppercut crescent + dirt clods
+      drawTaperedArc(S, mx + 10, my + 2, 18, 19, 1.05, -1.15, 4.5, [c1, c3, c5, white], a);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 25, my - 6, 8, white, c5, a);
+      for (let i = 0; i < 4; i++) drawRockShard(S, mx + 8 + i * 5 * strike, -2 - strike * (10 + i * 3), 2.4, dustDark, dustHi, a);
+    } else if (act === "skill1") {
+      // Heavy horn earth-quake slam + jagged rock ridges
+      drawShockRing(S, mx + 6, -1, 14 + strike * 26, 4.5, dustDark, dustHi, a);
+      drawGroundSpikes(S, mx - 2, 4, 9, 20, dustDark, dustHi, prog, a);
+    } else {
+      // Clean curved armor shield dome forward of horn!
+      drawShieldDome(S, mx + 12 + Math.sin(t * 10) * 1.8, my + 2, 19 + Math.sin(t * 14) * 3, c3, c5, a);
+    }
+
+  // --- 8. SPORE_MOTHER (Bọ Rệp Rêu Vỏ Cây) ---
+  } else if (id === "spore_mother") {
+    if (act === "attack") {
+      // Forward mossy puff snap
+      drawTaperedArc(S, mx + 6, my, 12, 11, -0.9, 0.9, 3.0, [c2, c4, white], a);
+      drawFXPuff(S, mx + 14 + strike * 6, my, 4.5, c1, c4, a * 0.85);
+    } else if (act === "skill1") {
+      // Drifting mushroom spore clouds rising ahead!
+      for (let i = 0; i < 6; i++) {
+        const p = clamp(prog * 1.2 - i * 0.08, 0, 1);
+        const sx = mx + 6 + p * 44 + Math.sin(t * 8 + i) * 3;
+        const sy = my - 4 - p * 18 + (i % 2) * 8;
+        drawFXPuff(S, sx, sy, 3.2 + p * 3.5, c1, c5, a * (1 - p * 0.35) * 0.85);
+      }
+    } else {
+      // Pulsing spore spawn ring on ground
+      drawShockRing(S, pose.tx, -1, 16 + strike * 22, 4.5, c1, c5, a);
+      for (let i = 0; i < 3; i++) drawFXPuff(S, pose.tx - 16 + i * 16, -4 - prog * 6, 3.5, c2, c4, a * 0.85);
+    }
+
+  // --- 9. MOTH (Bướm Đêm Nâu Đất) ---
+  } else if (id === "moth") {
+    if (act === "attack") {
+      // Curved wind-gust wing crescent ahead
+      drawTaperedArc(S, mx + 8, my + 2, 16, 18, -1.05, 1.05, 3.6, [c2, c4, white], a);
+      drawWindRibbon(S, mx + 12, my - 4, 24, 2, 5, t * 14, c5, a * 0.8);
+    } else if (act === "skill1") {
+      // Shimmering floating golden scale dust arc
+      for (let i = 0; i < 9; i++) {
+        const p = clamp(prog * 1.25 - i * 0.05, 0, 1);
+        const sx = mx + 4 + p * 48;
+        const sy = my - 10 + (i % 3) * 8 + Math.sin(t * 10 + i * 1.2) * 4;
+        S.put(sx, sy, i % 2 ? c5 : c4, a * (1 - p * 0.4));
+        S.glow(sx, sy, c4, a * 0.4);
+      }
+    } else {
+      // Sleek horizontal wind ribbons + crescent mirage wake behind moth!
+      for (let i = 0; i < 4; i++) {
+        drawWindRibbon(S, pose.tx - 48, pose.ty - 32 + i * 6, 26, 1.4, 4, t * 16 + i, i % 2 ? c5 : c4, a * 0.82);
+      }
+      drawTaperedArc(S, pose.tx - 24, pose.ty - 24, 10, 13, 1.9, 4.38, 2.8, [c2, c4, white], a * 0.8);
+    }
+
+  // --- 10. BOSS_SCORPION (Bọ Cạp Đế Vương) ---
+  } else if (id === "boss_scorpion") {
+    if (act === "attack") {
+      // Heavy symmetrical snapping pincer arcs right at claw tips + ground dust
+      const close = Math.sin(clamp(strike, 0, 1) * Math.PI * 0.65);
+      const gap = (1 - close) * 11 + 2;
+      drawTaperedArc(S, mx + 6, my - gap * 0.45, 16, 14, -1.1, 0.5, 4.2, [c1, c3, c5, white], a);
+      drawTaperedArc(S, mx + 6, my + gap * 0.45, 16, 14, 1.1, -0.5, 4.2, [c1, c3, c5, white], a);
+      if (pose.phase === "impact") {
+        drawImpactBurst(S, mx + 20, my, 10, white, c5, a);
+        drawFXPuff(S, mx + 10, -2, 4.5, dustDark, dustMid, a * 0.8);
+      }
+    } else if (act === "skill1") {
+      // Massive overhead tail-whip slamming straight into ground spikes!
+      drawTaperedArc(S, mx - 16, my - 10, 34, 34, -1.85, 0.72, 5.8, [c0, c2, c4, white], a);
+      drawShockRing(S, mx + 14, -1, 16 + strike * 18, 4.5, dustDark, dustHi, a);
+      drawGroundSpikes(S, mx + 4, 4, 10, 22, dustDark, dustHi, prog, a);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 14, -3, 11, white, c4, a);
+    } else {
+      // Towering mahogany dust tornado wave!
+      const txOff = mx + 10 + prog * 40;
+      for (let h = 0; h < 46; h += 4) {
+        const w = 7 + h * 0.36;
+        drawFXPuff(S, txOff + Math.sin(t * 18 + h * 0.28) * w, -2 - h, 3.0 + h * 0.05, dustDark, dustHi, a * 0.82);
+      }
+      drawShockRing(S, txOff, -1, 18 + prog * 18, 4.5, dustDark, dustHi, a);
+    }
+
+  // --- 11. BOSS_SPIDER (Nhện Sói Lông Xám) ---
+  } else if (id === "boss_spider") {
+    if (act === "attack") {
+      // 3 sweeping curved razor fang-rake crescents cleanly ahead of legs
+      for (let i = 0; i < 3; i++) {
+        drawTaperedArc(S, mx + 6 + i * 7, my - 1 + (i - 1) * 2, 13, 14, -0.95, 0.95, 2.8, [c2, c4, white], a * (1 - i * 0.14));
+      }
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 22, my, 9, white, c5, a);
+    } else if (act === "skill1") {
+      // Continuous giant 10-spoke radial web anchored straight from fangs!
+      drawRadialWeb(S, mx, my, mx + 14 + prog * 46, my + 2 + Math.sin(t * 10) * 2.5, 13 + prog * 10, hex("#c8c6c0"), white, a);
+    } else {
+      // High pounce ground-crush shockwave!
+      drawShockRing(S, pose.tx + 12, -1, 14 + strike * 34, 5, dustDark, dustHi, a);
+      for (let i = 0; i < 5; i++) drawRockShard(S, pose.tx - 10 + i * 10, -2 - Math.sin(prog * Math.PI) * 14, 2.8, dustDark, dustHi, a);
+    }
+
+  // --- 12. BOSS_TITAN (Bọ Cánh Cứng Hercules) ---
+  } else if (id === "boss_titan") {
+    if (act === "attack") {
+      // Giant vice-grip pincer horn snap cleanly out in front!
+      const close = Math.sin(clamp(strike, 0, 1) * Math.PI * 0.65);
+      const gap = (1 - close) * 12 + 2;
+      drawTaperedArc(S, mx + 4, my - gap * 0.45, 18, 16, -0.95, 0.55, 4.8, [c1, c3, c5, white], a);
+      drawTaperedArc(S, mx + 4, my + gap * 0.45, 18, 16, 0.95, -0.55, 4.8, [c1, c3, c5, white], a);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 21, my, 11, white, c5, a);
+    } else if (act === "skill1") {
+      // Unstoppable forward shockwave cone + rear wind trails & dust (ZERO body stripes!)
+      drawTaperedArc(S, mx + 4, my, 18, 22, -0.98, 0.98, 5.0, [c2, c4, white], a);
+      drawTaperedArc(S, mx + 14, my, 13, 15, -0.82, 0.82, 3.0, [c4, white], a * 0.9);
+      if (pose.phase === "impact" || pose.phase === "strike") drawImpactBurst(S, mx + 24, my, 9, white, c5, a);
+      for (let i = 0; i < 4; i++) drawWindRibbon(S, pose.tx - 64, pose.ty - 28 + i * 6, 26, 1.0, 3, t * 18 + i, c5, a * 0.72);
+      for (let i = 0; i < 4; i++) drawFXPuff(S, pose.tx - 24 - i * 10, -4 - (i % 2) * 3, 4.5 + i * 1.1, dustDark, dustHi, a * 0.78);
+    } else {
+      // 5 rolling earthquake rock ridges forward!
+      drawGroundSpikes(S, pose.tx + 24, 5, 14, 30, dustDark, dustHi, prog, a);
+      drawShockRing(S, pose.tx + 40, -1, 18 + strike * 26, 4.5, dustDark, dustHi, a * 0.8);
+    }
+
+  // --- 13. BOSS_THUNDER (Bọ Ngựa Cành Khô) ---
+  } else if (id === "boss_thunder") {
+    if (act === "attack") {
+      // Rapid 3-hit razor combo arcs ahead of blades
+      drawTaperedArc(S, mx + 6, my - 4, 22, 20, -1.25, 0.65, 4.2, [c2, c4, white], a);
+      drawTaperedArc(S, mx + 4, my + 2, 19, 17, 0.95, -0.9, 3.6, [c2, c4, white], a * 0.9);
+      drawTaperedArc(S, mx + 12, my + 4, 16, 14, -0.5, 1.15, 3.0, [c3, c5, white], a * 0.82);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 26, my, 9, white, c5, a);
+    } else if (act === "skill1") {
+      // Twin crossing blink-cut blade streaks + flares
+      const reach = 14 + prog * 56;
+      S.line(mx - 2, my - 10, mx + reach, my + 4, c5, 2.4, a);
+      S.line(mx, my + 6, mx + reach * 0.92, my - 8, c4, 2.0, a * 0.9);
+      drawImpactBurst(S, mx + reach * 0.55, my - 2, 8.5, white, c5, a);
+      drawImpactBurst(S, mx + reach, my + 2, 7.0, white, c4, a * 0.85);
+    } else {
+      // 360° hovering blade cyclone!
+      for (let i = 0; i < 4; i++) {
+        const a0 = t * 11 + i * (Math.PI * 0.5);
+        drawTaperedArc(S, pose.tx, pose.ty - 24, 34, 28, a0, a0 + 0.95, 4.0, [c2, c4, white], a * 0.88);
+      }
+    }
+
+  // --- 14. BOSS_CENTIPEDE (Rết Đỏ Khổng Lồ) ---
+  } else if (id === "boss_centipede") {
+    if (act === "attack") {
+      // Massive twin-jaw red-amber crescent bite cleanly ahead of head + venom drops!
+      drawTaperedArc(S, mx + 8, my - 2, 16, 15, -1.15, 0.35, 4.2, [c1, c3, c5, white], a);
+      drawTaperedArc(S, mx + 8, my + 2, 16, 15, 1.15, -0.35, 4.2, [c1, c3, c5, white], a);
+      if (pose.phase === "impact") drawImpactBurst(S, mx + 22, my, 9, white, c4, a);
+      drawVenomArc(S, mx + 12, my + 3, 22, -3, 26, 4, c3, c4, strike, a);
+    } else if (act === "skill1") {
+      // Cobra-reared sweeping crimson venom jet!
+      drawVenomArc(S, mx + 2, my - 6, 62, -12, 32, 9, c2, c4, prog, a);
+      drawShockRing(S, mx + 50, -1, 14 + prog * 14, 3.2, c1, c4, a * 0.8);
+    } else {
+      // Thundering ground burrow wave rushing forward!
+      const waveX = pose.tx - 16 + prog * 86;
+      drawTaperedArc(S, waveX, -4, 18, 18, Math.PI, Math.PI * 2, 4.5, [c1, c3, c5], a);
+      drawGroundSpikes(S, waveX - 18, 4, 10, 18, dustDark, dustHi, prog, a);
+      drawShockRing(S, waveX, -1, 20, 4, dustDark, dustHi, a * 0.8);
+    }
+  }
+}
+
+// ============================================================================
+// 6. BACKGROUND, UI & MAIN LOOP
+// ============================================================================
+function getBgPixel(x, y) {
+  const th = BG_THEMES[bgMode];
+  if (y === OY) return th.line;
+  if (y > OY) return ((x + y * 3) & 15) === 0 ? mixCol(th.floor, th.line, 0.35) : th.floor;
+  return mixCol(th.sky0, th.sky1, clamp(y / OY));
+}
+
+function updateUI() {
+  const sp = CREATURES[spIdx];
+  document.querySelectorAll(".sp-card").forEach(el => {
+    const active = Number(el.dataset.idx) === spIdx;
+    el.classList.toggle("active", active);
+    if (active) el.scrollIntoView({ block: "nearest" });
+  });
+  document.querySelectorAll(".tier-btn").forEach(el => el.classList.toggle("active", el.dataset.tier === tierFilter));
+  document.querySelectorAll(".act-btn[data-act]").forEach(el => el.classList.toggle("active", el.dataset.act === currentAct));
+  document.getElementById("hudSp").textContent = `#${String(spIdx + 1).padStart(2, "0")} ${sp.name}`;
+  document.getElementById("hudSp").style.color = sp.ramp[4];
+  document.getElementById("lblAtk").textContent = `⚔️ ${sp.atk}`;
+  document.getElementById("lblS1").textContent = `🔥 ${sp.s1}`;
+  document.getElementById("lblS2").textContent = `✨ ${sp.s2}`;
+  const actMap = { idle:"Đứng chờ", move:"Di chuyển", telegraph:"Báo hiệu đòn", hurt:"Trúng đòn", ko:"Hạ gục / Nổ", attack:sp.atk, skill1:sp.s1, skill2:sp.s2 };
+  document.getElementById("hudAct").textContent = (phase2 ? "⚡ P2 • " : "") + (actMap[currentAct] || currentAct);
+  document.getElementById("btnFlip").textContent = `⇄ ${facingLeft ? "Phải" : "Trái"}`;
+  document.getElementById("btnPhase").textContent = phase2 ? "⚡ Phase 2" : "⚡ Phase 1";
+  document.getElementById("btnPhase").classList.toggle("phase2", phase2);
+  document.getElementById("rampBox").innerHTML = `<b>Bảng màu (${sp.name}):</b><div style="display:flex;gap:3px;margin-top:4px;">` +
+    sp.ramp.map(c => `<div style="flex:1;height:12px;background:${c};border-radius:3px;border:1px solid rgba(255,255,255,0.2);"></div>`).join("") + `</div>`;
+  document.getElementById("skillDesc").innerHTML = `<b>${sp.role}</b><br/>${sp.desc}`;
+}
+
+function buildList() {
+  const list = document.getElementById("spList");
+  list.innerHTML = "";
+  CREATURES.forEach((sp, i) => {
+    if (tierFilter !== "all" && sp.tier !== tierFilter) return;
+    const d = document.createElement("div");
+    d.className = "sp-card" + (i === spIdx ? " active" : "");
+    d.dataset.idx = String(i);
+    const tCls = sp.tier === "boss" ? "tag-boss" : sp.tier === "elite" ? "tag-elite" : "tag-common";
+    const tTxt = sp.tier === "boss" ? "BOSS" : sp.tier === "elite" ? "ELITE" : "QUÁI";
+    d.innerHTML = `<div class="swatch" style="background:linear-gradient(135deg,${sp.ramp[4]},${sp.ramp[2]},${sp.ramp[0]});"></div>
+      <div class="sp-meta"><div class="sp-name" style="color:${sp.ramp[4]};">${sp.name}</div><div class="sp-role">${sp.role}</div></div>
+      <span class="tier-tag ${tCls}">${tTxt}</span>`;
+    d.onclick = () => { spIdx = i; updateUI(); };
+    list.appendChild(d);
+  });
+}
+
+document.querySelectorAll(".tier-btn").forEach(b => {
+  b.onclick = () => { tierFilter = b.dataset.tier; buildList(); updateUI(); };
+});
+document.querySelectorAll(".act-btn[data-act]").forEach(b => {
+  b.onclick = () => { currentAct = b.dataset.act; updateUI(); };
+});
+document.getElementById("btnPhase").onclick = () => { phase2 = !phase2; updateUI(); };
+document.getElementById("btnFlip").onclick = () => { facingLeft = !facingLeft; updateUI(); };
+document.getElementById("btnPause").onclick = (e) => {
+  paused = !paused; e.target.textContent = paused ? "▶ Phát" : "⏸ Dừng"; e.target.classList.toggle("active", !paused);
+};
+document.getElementById("btnSlow").onclick = (e) => {
+  slowMo = !slowMo; e.target.textContent = `🐢 ${slowMo ? "0.35x" : "1.0x"}`;
+};
+document.getElementById("btnBg").onclick = (e) => {
+  bgMode = (bgMode + 1) % BG_THEMES.length; e.target.textContent = `🌄 ${BG_THEMES[bgMode].name}`;
+};
+document.getElementById("btnRotate").onclick = () => { manualRotate = !manualRotate; fitViewport(); };
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === " ") { e.preventDefault(); currentAct = "attack"; updateUI(); }
+  else if (k === "1") { currentAct = "skill1"; updateUI(); }
+  else if (k === "2") { currentAct = "skill2"; updateUI(); }
+  else if (k === "t") { currentAct = "telegraph"; updateUI(); }
+  else if (k === "h") { currentAct = "hurt"; updateUI(); }
+  else if (k === "k") { currentAct = "ko"; updateUI(); }
+  else if (k === "m") { currentAct = "move"; updateUI(); }
+  else if (k === "i") { currentAct = "idle"; updateUI(); }
+  else if (k === "p") { phase2 = !phase2; updateUI(); }
+  else if (k === "a") { facingLeft = true; updateUI(); }
+  else if (k === "d") { facingLeft = false; updateUI(); }
+  else if (k === "q") { spIdx = (spIdx - 1 + CREATURES.length) % CREATURES.length; updateUI(); }
+  else if (k === "e") { spIdx = (spIdx + 1) % CREATURES.length; updateUI(); }
+});
+
+function fitViewport() {
+  const app = document.getElementById("app");
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const rot = manualRotate || (vh > vw * 1.05);
+  const scale = rot ? Math.min(vw / 720, vh / 1280) : Math.min(vw / 1280, vh / 720);
+  app.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})${rot ? " rotate(90deg)" : ""}`;
+}
+window.addEventListener("resize", fitViewport);
+
+function renderFrame() {
+  const sp = CREATURES[spIdx];
+  S.clear(); S.resetTransform();
+  S.flip = facingLeft;
+
+  // Dynamic camera impact shake on hurt or boss heavy skill impacts!
+  const cyc = (t * 1.35) % 1;
+  let shX = 0, shY = 0;
+  if (currentAct === "hurt" && ((t * 1.25) % 1) < 0.25) {
+    shX = Math.round(Math.sin(t * 95) * 2.5);
+    shY = Math.round(Math.cos(t * 82) * 1.5);
+  } else if ((currentAct === "skill1" || currentAct === "skill2") && sp.tier === "boss" && cyc > 0.26 && cyc < 0.44) {
+    shX = Math.round(Math.sin(t * 88) * 2.2);
+    shY = Math.round(Math.cos(t * 76) * 2.0);
+  }
+  S.ox = OX + shX;
+  S.oy = OY + shY;
+
+  drawCreature(S, sp, t, currentAct, phase2);
+  drawCreatureFX(S, sp, t, currentAct);
+  S.ox = OX; S.oy = OY;
+  S.compositeTo(imgData, getBgPixel, BLIT);
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (!paused) t += dt * (slowMo ? 0.35 : 1.0);
+  renderFrame();
+  requestAnimationFrame(loop);
+}
+
+buildList();
+updateUI();
+fitViewport();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
